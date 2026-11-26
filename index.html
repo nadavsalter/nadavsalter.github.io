@@ -299,7 +299,7 @@ section { position: relative; }
 /* ===== Contact ===== */
 .contact { position: relative; margin-top: clamp(100px, 16vw, 200px); min-height: 90svh; display: grid; align-content: center; padding: 80px var(--pad); overflow: hidden; isolation: isolate; text-align: center; }
 #ribbons2 { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .9; }
-.contact h2 { margin: 18px auto 0; font: 900 clamp(52px, 12vw, 190px)/.85 var(--display); font-stretch: 120%; letter-spacing: -.045em; text-transform: uppercase; }
+.contact h2 { margin: 18px auto 0; max-width: 100%; font: 900 clamp(44px, 10.5vw, 170px)/.85 var(--display); font-stretch: 120%; letter-spacing: -.045em; text-transform: uppercase; }
 .contact h2 em { display: block; font-family: var(--serif); font-weight: 400; text-transform: none; letter-spacing: -.01em; color: var(--blush); font-stretch: 100%; }
 .contact .chap { justify-content: center; }
 .contact .chap::after { display: none; }
@@ -326,6 +326,25 @@ section { position: relative; }
 .copy:hover { background: var(--blush); color: var(--black); }
 footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 28px var(--pad) calc(28px + env(safe-area-inset-bottom, 0px)); font: 500 11px var(--mono); letter-spacing: .15em; text-transform: uppercase; color: var(--mist); border-top: 1px solid var(--line); }
 
+.legal-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.legal-links button { border: 0; background: none; padding: 4px 0; cursor: pointer; color: var(--mist); font: 500 11px var(--mono); letter-spacing: .15em; text-transform: uppercase; transition: color .25s; }
+.legal-links button:hover, .legal-links button:focus-visible { color: var(--cream); }
+dialog#legal { border: 0; padding: 0; background: transparent; width: min(640px, 92vw); max-height: 86svh; color: var(--cream); }
+dialog#legal::backdrop { background: rgba(4,5,6,.85); backdrop-filter: blur(10px); }
+.legal-box { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; max-height: 86svh; display: flex; flex-direction: column; overflow: hidden; }
+.legal-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 26px 16px; border-bottom: 1px solid var(--line); }
+.legal-head h2 { margin: 0; font: 800 clamp(22px, 3vw, 30px)/1.1 var(--display); letter-spacing: -.01em; }
+.legal-x { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--cream); cursor: pointer; font-size: 15px; }
+.legal-x:hover { background: var(--cream); color: var(--black); }
+.legal-body { padding: 6px 26px 26px; overflow-y: auto; font-size: 15px; line-height: 1.65; color: #c9d0d6; }
+.legal-body h3 { margin: 22px 0 6px; font: 700 16px var(--body); color: var(--cream); }
+.legal-body p, .legal-body ul { margin: 0 0 10px; }
+.legal-body ul { padding-left: 20px; }
+.legal-body small { display: block; margin-top: 18px; color: var(--mist); font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.legal-body a { color: var(--blush); }
+.cookie-state { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 14px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.03); }
+.cookie-state b { color: var(--cream); }
+.cookie-state span { font: 600 12px var(--mono); color: #2fae63; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 /* player */
 dialog#player { border: 0; padding: 0; background: transparent; max-width: min(440px, 92vw); width: 100%; color: var(--cream); }
 dialog#player::backdrop { background: rgba(4,5,6,.88); backdrop-filter: blur(10px); }
@@ -370,6 +389,8 @@ dialog#player::backdrop { background: rgba(4,5,6,.88); backdrop-filter: blur(10p
   .crow .rc { grid-column: 2; text-align: left; }
   .crow .rc small { display: inline; margin-left: 6px; }
   .hover-card { display: none; }
+  footer { flex-direction: column; }
+  .legal-links { gap: 4px 18px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); padding: 0 var(--pad) 4px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex-shrink: 0; }
@@ -536,7 +557,21 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
   </section>
 </main>
 
-<footer><span>© 2026 Nadav Salter</span><span>Short-form video editor</span></footer>
+<footer>
+  <span>© 2026 Nadav Salter · Short-form video editor</span>
+  <nav class="legal-links" aria-label="Legal">
+    <button type="button" data-legal="privacy">Privacy Policy</button>
+    <button type="button" data-legal="access">Accessibility Statement</button>
+    <button type="button" data-legal="terms">Terms of Use</button>
+    <button type="button" data-legal="cookies">Cookie Settings</button>
+  </nav>
+</footer>
+<dialog id="legal" aria-labelledby="legalTitle">
+  <div class="legal-box">
+    <div class="legal-head"><h2 id="legalTitle"></h2><button type="button" class="legal-x" id="legalClose" aria-label="Close">✕</button></div>
+    <div class="legal-body" id="legalBody"></div>
+  </div>
+</dialog>
 
 <div class="hover-card" id="hoverCard" aria-hidden="true"></div>
 <dialog id="player" aria-label="Video player">
@@ -668,20 +703,20 @@ ribbons(document.getElementById("ribbons2"), { cols: [[247, 231, 220], [95, 132,
 
 /* ===== Creators ===== */
 const CLIENTS = [
-  { name: "K. Shami", initials: "KS", handle: "@syrianpsych0", subs: 312000 + 1900000 + 645300 + 559985,
-    split: "YouTube 312K · TikTok 2.5M · Instagram 560K",
+  { name: "K. Shami", initials: "KS", handle: "@syrianpsych0", subs: 314000 + 1900000 + 642700 + 555000,
+    split: "YouTube 314K · TikTok 2.5M · Instagram 555K",
     about: "Self-improvement and looksmaxxing creator known for his reaction videos and tier lists. I edit short-form clips for his channel.",
     links: [["YouTube", "https://www.youtube.com/@syrianpsych0"], ["TikTok", "https://www.tiktok.com/@syrianpsycho"], ["Instagram", "https://www.instagram.com/syrianpsycho/"]] },
-  { name: "Dillon Latham", initials: "DL", handle: "@dillonlatham", subs: 1060000 + 2000000 + 507000 + 5618,
-    split: "TikTok 2M · YouTube 1.06M · Instagram 507K · X 5.6K",
+  { name: "Dillon Latham", initials: "DL", handle: "@dillonlatham", subs: 1060000 + 2000000 + 503000 + 5618,
+    split: "TikTok 2M · YouTube 1.06M · Instagram 503K · X 5.6K",
     about: "Hair, style and glow-up creator, and founder of the hair care brand Simpletics. I edit short-form clips for his channel.",
     links: [["TikTok", "https://www.tiktok.com/@dillon.latham"], ["YouTube", "https://www.youtube.com/@dillonlatham"], ["Instagram", "https://www.instagram.com/dillonxlatham/"], ["X", "https://x.com/Dillonxlatham"]] },
-  { name: "TheCohen", initials: "TC", handle: "@TheCohen1", subs: 872000 + 546800 + 129000,
-    split: "YouTube 872K · TikTok 547K · Instagram 129K",
+  { name: "TheCohen", initials: "TC", handle: "@TheCohen1", subs: 878000 + 549100 + 130000,
+    split: "YouTube 878K · TikTok 549K · Instagram 130K",
     about: "Israeli YouTuber and performer Idan Cohen. I edit short-form clips for his channel.",
     links: [["YouTube", "https://www.youtube.com/@TheCohen1"], ["TikTok", "https://www.tiktok.com/@idanofficial_"], ["Instagram", "https://www.instagram.com/idanofficial_/"]] },
-  { name: "MasterOhad", initials: "MO", handle: "@MasterOhad", subs: 566000 + 108700 + 113000,
-    split: "YouTube 566K · Instagram 113K · TikTok 109K",
+  { name: "MasterOhad", initials: "MO", handle: "@MasterOhad", subs: 569000 + 126600 + 113000,
+    split: "YouTube 569K · TikTok 127K · Instagram 113K",
     about: "Israeli YouTuber and Reels creator Ohad Avitbul. I edit short-form clips for his channel.",
     links: [["YouTube", "https://www.youtube.com/@MasterOhad"], ["TikTok", "https://www.tiktok.com/@masterohadinio7"], ["Instagram", "https://www.instagram.com/ohad.avitbul/"]] }
 ];
@@ -888,6 +923,88 @@ if (fine && !reduce) {
       copy.hidden = false;
     }, reduce ? 0 : 450);
   });
+})();
+
+/* ===== Legal pages (footer) ===== */
+(function () {
+  const C = 'Contact me on Instagram (<a href="https://www.instagram.com/nadav.salterrr/" target="_blank" rel="noopener">@nadav.salterrr</a>), on Discord (cylus_345), or by the email in the contact section.';
+  const PAGES = {
+    privacy: ["Privacy Policy", `
+      <p>This is my personal portfolio. I don't ask you for any personal information, and there are no accounts, sign-ups or forms on this site.</p>
+      <h3>What this site collects</h3>
+      <p>Nothing directly. I don't use analytics, ad trackers or tracking pixels, and I don't sell or share any data.</p>
+      <h3>Services the site loads from</h3>
+      <ul>
+        <li><b>GitHub Pages</b> hosts the site. Like any web host, it may keep standard server logs, such as your IP address and browser type, for security. See GitHub's privacy statement.</li>
+        <li><b>Google Fonts</b> provides the fonts, so your browser asks Google for them. See Google's privacy policy.</li>
+        <li><b>GitHub</b> also lists the videos shown in the Work section.</li>
+      </ul>
+      <h3>When you contact me</h3>
+      <p>If you message me on Instagram, Discord or email, I only use what you send to reply and to work on your project. I don't add you to any mailing list.</p>
+      <h3>Links to other sites</h3>
+      <p>Links to YouTube, TikTok, Instagram, X and Discord take you to sites with their own privacy policies.</p>
+      <h3>Questions or requests</h3>
+      <p>${C}</p>
+      <small>Last updated November 2026</small>`],
+    access: ["Accessibility Statement", `
+      <p>I want this site to be usable by everyone, including people who use a screen reader, a keyboard or other assistive technology. The site aims to meet the WCAG 2.1 level AA guidelines.</p>
+      <h3>What's in place</h3>
+      <ul>
+        <li>Everything can be reached and used with a keyboard, with a visible focus outline.</li>
+        <li>Buttons, links and videos have text labels for screen readers.</li>
+        <li>If your device is set to reduce motion, the animations switch off.</li>
+        <li>Light text on a dark background with strong contrast.</li>
+        <li>The layout adapts to phones, tablets and computers, and you can zoom in.</li>
+        <li>Videos have play controls, and you choose when sound plays.</li>
+      </ul>
+      <h3>Known limitations</h3>
+      <p>The portfolio videos are my edits for clients, and their captions are part of the video itself. There are no separate caption files or audio descriptions for them.</p>
+      <h3>Found a problem?</h3>
+      <p>If something on the site is hard to use, tell me and I'll fix it as soon as I can. ${C}</p>
+      <small>Last updated November 2026</small>`],
+    terms: ["Terms of Use", `
+      <p>By using this site you agree to these terms.</p>
+      <h3>The work shown here</h3>
+      <p>The videos on this site are edits I made for clients. They're shown to present my work. The original footage, brands and channels belong to their owners, and the edits belong to me and my clients.</p>
+      <h3>Please don't reuse it</h3>
+      <p>Don't download, copy, re-upload or reuse the videos, text or design of this site without written permission.</p>
+      <h3>Creators and numbers</h3>
+      <p>Creator names and channels are listed to show who I've edited for. Follower counts are rounded and were checked in November 2026. They change over time and are for information only.</p>
+      <h3>No guarantees</h3>
+      <p>The site is provided as it is. I try to keep it accurate and online, but I can't promise it's always error-free or available. Work for a client is agreed separately with that client.</p>
+      <h3>Changes</h3>
+      <p>I may update these terms. The date below shows the latest version.</p>
+      <p>Questions? ${C}</p>
+      <small>Last updated November 2026</small>`],
+    cookies: ["Cookie Settings", `
+      <p>This site doesn't use cookies, and it doesn't store anything in your browser.</p>
+      <div class="cookie-state"><div><b>Necessary cookies</b><br>None used</div><span>Off · not used</span></div>
+      <div class="cookie-state"><div><b>Analytics & tracking</b><br>None used</div><span>Off · not used</span></div>
+      <div class="cookie-state"><div><b>Advertising</b><br>None used</div><span>Off · not used</span></div>
+      <p>There's nothing to accept or turn off. If that ever changes, I'll ask for your permission here first.</p>
+      <p>Sites you open from my links, such as YouTube, TikTok or Instagram, have their own cookie settings.</p>
+      <small>Last updated November 2026</small>`]
+  };
+  const dlg = document.getElementById("legal"), title = document.getElementById("legalTitle"), body = document.getElementById("legalBody");
+  document.querySelectorAll("[data-legal]").forEach(b => b.addEventListener("click", () => {
+    const [t, h] = PAGES[b.dataset.legal]; title.textContent = t; body.innerHTML = h; body.scrollTop = 0; dlg.showModal();
+  }));
+  document.getElementById("legalClose").onclick = () => dlg.close();
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+})();
+
+/* keep big headings inside the screen on every browser (Safari draws the wide font a little wider) */
+(function () {
+  const els = [...document.querySelectorAll(".contact h2, .h2")];
+  function fit() {
+    els.forEach(h => {
+      h.style.fontSize = "";
+      const avail = h.parentElement.clientWidth - 8;
+      let widest = 0; h.querySelectorAll(".w").forEach(w => widest = Math.max(widest, w.getBoundingClientRect().width));
+      if (widest > avail) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * avail / widest * .97) + "px";
+    });
+  }
+  addEventListener("load", fit); addEventListener("resize", fit); if (document.fonts) document.fonts.ready.then(fit);
 })();
 
 /* ===== Copy buttons ===== */
