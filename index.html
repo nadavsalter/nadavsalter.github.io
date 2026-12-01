@@ -41,7 +41,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Heebo:wght@300;400;500;700;800;900&display=swap">
 <style>
 /* Director's Cut: a cinematic, chaptered version of the portfolio.
    Flowing light ribbons, giant type with the work standing in front of it, a pinned scroll story,
@@ -406,9 +406,113 @@ dialog#player::backdrop { background: rgba(4,5,6,.88); backdrop-filter: blur(10p
   .js .rv { opacity: 1; transform: none; filter: none; }
   .split .w > span { transform: none; }
 }
+
+/* ===================== LIQUID GLASS =====================
+   Every glass element gets a frosted, lit-edge look. On Chrome it also gets real refraction:
+   a displacement map bends whatever is behind it near the edges, with a slight colour split,
+   like Apple's Liquid Glass. Safari and Firefox get the frosted version. */
+body.glass .lg {
+  background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.03) 50%, rgba(255,255,255,.08)) !important;
+  border-color: transparent !important;
+  box-shadow: inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.6), inset -1px -1px 0 -.5px rgba(255,255,255,.28),
+              inset 0 0 20px rgba(255,255,255,.07), 0 14px 34px -12px rgba(0,0,0,.6) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.8) brightness(1.08);
+  backdrop-filter: blur(12px) saturate(1.8) brightness(1.08);
+}
+body.glass.refract .lg { backdrop-filter: var(--lgf, none) blur(2px) saturate(1.25) brightness(1.08); }
+body.glass .nav.lg { background: linear-gradient(135deg, rgba(255,255,255,.06), rgba(10,12,15,.66) 50%, rgba(255,255,255,.03)) !important; }
+body.glass.refract .nav.lg, body.glass.refract .reach > .lg { backdrop-filter: var(--lgf, none) blur(14px) saturate(1.6) brightness(1.05); }
+body.glass .hire.lg, body.glass .chip.lg[aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(255,248,243,.95), rgba(247,231,220,.8) 55%, rgba(255,248,243,.92)) !important; color: var(--black) !important; }
+body.glass .reach > .lg { background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(8,9,11,.12) 50%, rgba(255,255,255,.05)) !important; }
+body.glass .panel .pl.lg { background: linear-gradient(135deg, rgba(255,255,255,.32), rgba(255,255,255,.12)) !important; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+/* videos can't be read through backdrop filters reliably, so the play button fakes the glass with light and shine */
+body.glass .panel .pl.lg { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.55), rgba(255,255,255,.18) 45%, rgba(255,255,255,.1)) !important; }
+body.glass .panel .pl.lg::before { border-left-color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+body.glass .copy.lg, body.glass .legal-x.lg, body.glass .cap button.lg { color: var(--cream); }
+body.glass :is(.hire, .btn, .copy, .mailbtn, .legal-x).lg:active { transform: scale(.97); }
+
+/* the draggable lens in the hero, like the one in the reference video */
+.lens { position: absolute; z-index: 5; left: 58%; top: 12%; width: clamp(150px, 20vw, 260px); height: clamp(78px, 10vw, 128px); border-radius: 999px;
+  cursor: grab; touch-action: none; user-select: none; display: none; place-items: end center; padding-bottom: 8px; }
+body.glass .lens { display: grid; }
+.lens.drag { cursor: grabbing; }
+.lens span { font: 600 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.85); text-shadow: 0 1px 6px rgba(0,0,0,.6); transition: opacity .5s; pointer-events: none; }
+.lens.used span { opacity: 0; }
+
+.glass-toggle { position: fixed; z-index: 80; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); box-shadow: 0 10px 30px rgba(0,0,0,.5); border: 1px solid var(--line); border-radius: 999px;
+  padding: 10px 18px; background: rgba(10,12,15,.85); color: var(--cream); font: 600 13px var(--body); white-space: nowrap; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.glass-toggle b { color: var(--blush); }
+
+/* category switcher: one connected glass bar, with a liquid pill that glides (and can be dragged) between categories */
+.chips { position: relative; display: inline-flex !important; flex-wrap: nowrap !important; gap: 2px !important; padding: 5px !important; margin: 34px 0 0 !important; max-width: 100%;
+  overflow-x: auto; scrollbar-width: none; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.035); -webkit-tap-highlight-color: transparent; user-select: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips .chip { position: relative; z-index: 3; flex-shrink: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  color: var(--mist) !important; padding: 10px 16px; transition: color .45s ease; touch-action: pan-x; }
+.chips .chip:hover { color: var(--cream) !important; }
+.chips .chip[aria-pressed="true"] { color: var(--black) !important; touch-action: none; cursor: grab; }
+.chips.dragging .chip[aria-pressed="true"] { color: var(--mist) !important; }
+.chips.dragging .chip.hov { color: var(--black) !important; }
+.chip-ind { position: absolute; z-index: 2; top: 5px; height: 0; left: 5px; width: 0; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,248,243,.97), rgba(247,231,220,.85) 55%, rgba(255,248,243,.95));
+  transition: transform .5s cubic-bezier(.22,1,.36,1), background .4s; }
+.chip-ind.press { transform: scale(.97); }
+.chip-ind.drag { transform: scale(1.07); background: linear-gradient(135deg, rgba(255,248,243,.72), rgba(247,231,220,.5) 55%, rgba(255,248,243,.68));
+  transition: transform .4s cubic-bezier(.22,1,.36,1), left .28s cubic-bezier(.22,1,.36,1), width .28s cubic-bezier(.22,1,.36,1), background .3s; }
+@media (max-width: 900px) { .chips { display: flex !important; } }
+body:not(.glass) .chip-ind { background: var(--cream); }
+
+/* liquid pill: blur + sharpen makes the pill and its droplet melt together like liquid */
+.chip-goo { position: absolute; inset: 0; z-index: 2; pointer-events: none; filter: url(#goo); }
+.chip-goo .chip-ind { box-shadow: none !important; }
+.chip-drop { position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: 999px; background: rgba(255,248,243,.95); opacity: 0; }
+.chip-ind.drag ~ .chip-drop, .chips.dragging .chip-drop { display: none; }
+/* smoother everything */
+html { scroll-behavior: smooth; }
+
+/* ===== language switch ===== */
+.nav nav { margin-inline: auto; }
+.lang { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(247,231,220,.12); flex-shrink: 0; }
+.lang button { position: relative; z-index: 1; border: 0; background: transparent; color: var(--mist); font: 700 12px var(--body); letter-spacing: .04em; padding: 7px 11px; border-radius: 999px; cursor: pointer; transition: color .35s; }
+.lang button[lang="he"] { font-family: "Heebo", var(--body); font-size: 13px; padding: 6px 11px 8px; }
+.lang button[aria-pressed="true"] { color: var(--black); }
+.lang-ind { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 999px; background: linear-gradient(135deg, #fff8f3, #f7e7dc);
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,.9), 0 4px 12px -4px rgba(0,0,0,.6); transition: left .55s cubic-bezier(.22,1,.36,1), width .55s cubic-bezier(.22,1,.36,1); }
+@media (max-width: 900px) { .lang { margin-inline-start: auto; } }
+
+/* ===== Hebrew (right to left) ===== */
+body.he { font-family: "Heebo", var(--body); }
+body.he .chap { font-family: "Heebo", var(--mono); letter-spacing: .12em; }
+body.he .chap b { font-family: var(--mono); }
+body.he .chap::after { background: linear-gradient(270deg, var(--mist), transparent); }
+body.he .h2, body.he .contact h2, body.he .hero-meta h1, body.he .si h3, body.he .card h3, body.he .about .big { font-family: "Heebo", sans-serif; font-stretch: 100%; letter-spacing: -.02em; }
+body.he .h2, body.he .contact h2 { font-weight: 900; }
+body.he .h2 em, body.he .contact h2 em, body.he .serif { font-family: "Heebo", sans-serif; font-style: normal; font-weight: 300; letter-spacing: -.02em; }
+body.he .contact h2 em { font-weight: 300; }
+body.he .mq span:nth-child(even) { font-family: "Heebo", sans-serif; font-style: normal; font-weight: 300; }
+body.he .mq span { font-family: "Heebo", sans-serif; font-stretch: 100%; }
+body.he .reach { text-align: right; }
+body.he .si { border-left: 0; border-right: 2px solid var(--line); padding: 16px 18px 16px 0; }
+body.he .si.on { border-right-color: var(--blush); }
+body.he .crow:hover .nm { transform: translateX(-14px); }
+body.he .length .bar i { transform-origin: right; }
+body.he .legal-body ul { padding-left: 0; padding-right: 20px; }
+body.he .side-v { right: auto; left: var(--pad); }
+body.he .stat .lab2, body.he .reach small, body.he .facts li, body.he .length { letter-spacing: .04em; }
+body.he .chips .chip { font-family: "Heebo", var(--body); }
+@media (min-width: 901px) {
+  body.he .steps-ui { left: auto; right: var(--pad); }
+  body.he .stat { right: auto; left: var(--pad); text-align: left; }
+}
+
+/* names and numbers always read left to right */
+.mq, .giant, .giant .row, #reachNum, .stat .num, .crow .rc, .crow .nm, .crow .split-n, .reach .v, .mq .tr { direction: ltr; unicode-bidi: isolate; }
+body.he .crow .nm { text-align: right; }
 </style>
 </head>
-<body>
+<body class="glass">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="g"/><feBlend in="SourceGraphic" in2="g"/></filter></svg>
 <script>document.documentElement.classList.add("js");
 /* always open at the top of the page, never where the last visit left off */
 try { history.scrollRestoration = "manual"; } catch (e) {}
@@ -419,22 +523,23 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 </svg>
 
-<div class="intro" id="intro" aria-hidden="true"><div class="half t"></div><div class="half b"></div><div class="count"><span id="introTc">00:00:00:00</span><small>LOADING THE CUT</small></div></div>
+<div class="intro" id="intro" aria-hidden="true"><div class="half t"></div><div class="half b"></div><div class="count"><span id="introTc">00:00:00:00</span><small data-he="טוען את העריכה">LOADING THE CUT</small></div></div>
 <div class="dot" id="dot" aria-hidden="true"></div>
 
 <header class="nav">
   <a class="mark" href="#top">NADAV SALTER</a>
-  <nav aria-label="Sections"><a href="#creators">Creators</a><a href="#work">Work</a><a href="#about">About</a><a href="#process">Process</a></nav>
-  <a class="hire" href="#contact"><i></i>Hire me</a>
+  <nav aria-label="Sections"><a href="#creators" data-he="יוצרים">Creators</a><a href="#work" data-he="עבודות">Work</a><a href="#about" data-he="עליי">About</a><a href="#process" data-he="תהליך">Process</a></nav>
+  <div class="lang" id="lang" role="group" aria-label="Language"><span class="lang-ind"></span><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="he" aria-pressed="false" lang="he">עב</button></div>
+  <a class="hire" href="#contact" data-he="&lt;i&gt;&lt;/i&gt;בואו נעבוד"><i></i>Hire me</a>
 </header>
 
 <main id="top">
   <!-- CH 00: hero. Giant name behind, a phone playing real work in front, outline copy of the name over it for depth -->
   <section class="hero" id="hero">
     <canvas id="ribbons" aria-hidden="true"></canvas>
-    <div class="side-v" aria-hidden="true">Short-form <b>·</b> Premiere Pro <b>·</b> After Effects</div>
+    <div class="side-v" aria-hidden="true" data-he="תוכן קצר &lt;b&gt;·&lt;/b&gt; Premiere Pro &lt;b&gt;·&lt;/b&gt; After Effects">Short-form <b>·</b> Premiere Pro <b>·</b> After Effects</div>
     <div class="hero-in">
-      <div class="chap" style="margin-bottom:clamp(18px,3vw,34px)"><b>CH.00</b> Short-form video editor</div>
+      <div class="chap" style="margin-bottom:clamp(18px,3vw,34px)" data-he="&lt;b&gt;CH.00&lt;/b&gt; עורך וידאו לתוכן קצר"><b>CH.00</b> Short-form video editor</div>
       <div class="stage">
         <h2 class="giant" aria-label="Nadav Salter"><span class="row" data-letters>NADAV</span><span class="row" data-letters>SALTER</span></h2>
         <div class="dev" id="heroDev"><div class="s"><video src="work/brand/01-K.%20Shami%20supplement%20ad.mp4" poster="work/brand/01-K.%20Shami%20supplement%20ad.jpg" muted autoplay loop playsinline preload="auto" controlslist="nodownload" disablepictureinpicture></video></div></div>
@@ -442,12 +547,12 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
       </div>
       <div class="hero-meta">
         <div>
-          <h1>Edits that stop the <span class="serif">scroll.</span></h1>
-          <p>Send me your raw footage. I turn it into a 20-second to 1-minute clip with text effects, music and sound that keeps people watching.</p>
+          <h1 data-he="עריכות שעוצרות את &lt;span class=&quot;serif&quot;&gt;הגלילה.&lt;/span&gt;">Edits that stop the <span class="serif">scroll.</span></h1>
+          <p data-he="שלחו לי חומר גלם, ואני אהפוך אותו לסרטון של 20 שניות עד דקה עם אפקטים של טקסט, מוזיקה וסאונד שגורמים לאנשים להמשיך לצפות.">Send me your raw footage. I turn it into a 20-second to 1-minute clip with text effects, music and sound that keeps people watching.</p>
         </div>
         <div class="cta">
-          <a class="btn p mag" href="#work">See my work →</a>
-          <a class="btn g mag" href="#contact">Get in touch</a>
+          <a class="btn p mag" href="#work" data-he="לעבודות שלי ←">See my work →</a>
+          <a class="btn g mag" href="#contact" data-he="צרו קשר">Get in touch</a>
         </div>
       </div>
     </div>
@@ -458,11 +563,11 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
     <div class="pin" id="pin">
       <div class="bigword" id="bigword" aria-hidden="true">RAW</div>
       <div class="steps-ui">
-        <div class="chap"><b>CH.01</b> One clip, four passes</div>
-        <div class="si on"><h3>Raw footage</h3><p>Long takes, pauses, flat color. The way it lands in my inbox.</p></div>
-        <div class="si"><h3>The cut</h3><p>Best take first, every dead second gone, a hook in the first second.</p></div>
-        <div class="si"><h3>Text effects</h3><p>Word-by-word captions that pop on the beat and highlight what matters.</p></div>
-        <div class="si"><h3>Music &amp; sound</h3><p>A track that drives the pace, whooshes and hits on every cut.</p></div>
+        <div class="chap" data-he="&lt;b&gt;CH.01&lt;/b&gt; סרטון אחד, ארבעה שלבים"><b>CH.01</b> One clip, four passes</div>
+        <div class="si on"><h3 data-he="חומר גלם">Raw footage</h3><p data-he="טייקים ארוכים, הפסקות וצבעים שטוחים. ככה זה מגיע אליי.">Long takes, pauses, flat color. The way it lands in my inbox.</p></div>
+        <div class="si"><h3 data-he="החיתוך">The cut</h3><p data-he="הטייק הכי טוב קודם, כל שנייה מתה נחתכת, ופתיח חזק כבר בשנייה הראשונה.">Best take first, every dead second gone, a hook in the first second.</p></div>
+        <div class="si"><h3 data-he="אפקטים של טקסט">Text effects</h3><p data-he="כתוביות שקופצות מילה אחרי מילה על הביט ומדגישות את מה שחשוב.">Word-by-word captions that pop on the beat and highlight what matters.</p></div>
+        <div class="si"><h3 data-he="מוזיקה וסאונד">Music &amp; sound</h3><p data-he="טראק שמכתיב את הקצב, עם אפקטים קוליים על כל חיתוך.">A track that drives the pace, whooshes and hits on every cut.</p></div>
       </div>
       <div class="dev" id="storyDev"><div class="s">
         <video id="storyVid" src="work/brand/02-Dillon%20Latham%20Simpletics%20ad.mp4" poster="work/brand/02-Dillon%20Latham%20Simpletics%20ad.jpg" muted loop playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture></video>
@@ -478,16 +583,16 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
   <div class="wrap">
     <!-- CH 02: creators -->
     <section class="sec" id="creators">
-      <div class="chap rv"><b>CH.02</b> The cast</div>
-      <h2 class="h2 split">Creators I've <em>edited for</em></h2>
-      <div class="reach-total rv"><b id="reachNum">0</b><span>combined followers across YouTube, TikTok, Instagram and X</span></div>
+      <div class="chap rv" data-he="&lt;b&gt;CH.02&lt;/b&gt; יוצרים"><b>CH.02</b> The cast</div>
+      <h2 class="h2 split" data-he="יוצרים &lt;em&gt;שערכתי להם&lt;/em&gt;">Creators I've <em>edited for</em></h2>
+      <div class="reach-total rv"><b id="reachNum">0</b><span data-he="עוקבים ביחד ביוטיוב, טיקטוק, אינסטגרם ו-X">combined followers across YouTube, TikTok, Instagram and X</span></div>
       <div class="crows" id="crows"></div>
     </section>
 
     <!-- CH 03: work -->
     <section class="sec" id="work">
-      <div class="chap rv"><b>CH.03</b> Selected work</div>
-      <h2 class="h2 split">The <em>reel</em></h2>
+      <div class="chap rv" data-he="&lt;b&gt;CH.03&lt;/b&gt; עבודות נבחרות"><b>CH.03</b> Selected work</div>
+      <h2 class="h2 split" data-he="ה&lt;em&gt;ריל&lt;/em&gt;">The <em>reel</em></h2>
       <div class="chips rv" id="chips" role="group" aria-label="Filter work"></div>
       <p class="note" id="workNote"></p>
       <div class="panels" id="panels"></div>
@@ -495,28 +600,28 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
   </div>
 
   <div class="mq" aria-hidden="true"><div class="tr" id="mq">
-    <span>Hooks</span><span>text effects</span><span>Captions</span><span>music</span><span>Sound FX</span><span>transitions</span><span>Motion</span><span>color</span>
-    <span>Hooks</span><span>text effects</span><span>Captions</span><span>music</span><span>Sound FX</span><span>transitions</span><span>Motion</span><span>color</span>
+    <span data-he="הוקים">Hooks</span><span data-he="אפקטי טקסט">text effects</span><span data-he="כתוביות">Captions</span><span data-he="מוזיקה">music</span><span data-he="סאונד">Sound FX</span><span data-he="מעברים">transitions</span><span data-he="מושן">Motion</span><span data-he="צבע">color</span>
+    <span data-he="הוקים">Hooks</span><span data-he="אפקטי טקסט">text effects</span><span data-he="כתוביות">Captions</span><span data-he="מוזיקה">music</span><span data-he="סאונד">Sound FX</span><span data-he="מעברים">transitions</span><span data-he="מושן">Motion</span><span data-he="צבע">color</span>
   </div></div>
 
   <div class="wrap">
     <!-- CH 05: about -->
     <section class="sec" id="about">
-      <div class="chap rv"><b>CH.04</b> Behind the edit</div>
-      <h2 class="h2 split">About <em>me</em></h2>
+      <div class="chap rv" data-he="&lt;b&gt;CH.04&lt;/b&gt; מאחורי העריכה"><b>CH.04</b> Behind the edit</div>
+      <h2 class="h2 split" data-he="&lt;em&gt;עליי&lt;/em&gt;">About <em>me</em></h2>
       <div class="about">
         <div class="rv">
-          <p class="big">I'm Nadav, a short-form editor. For the past two years I've been cutting clips built for one thing: getting people to watch <span class="serif">until the end.</span></p>
-          <p>I edit podcast and talking-head clips, brand and product ads, funny edits, and music and aesthetic edits. I cut in Premiere Pro and build text effects and motion in After Effects.</p>
-          <p>I work with clients in English and Hebrew, fully online.</p>
+          <p class="big" data-he="אני נדב, עורך תוכן קצר. בשנתיים האחרונות אני עורך סרטונים שנבנים בשביל דבר אחד: שאנשים יצפו &lt;span class=&quot;serif&quot;&gt;עד הסוף.&lt;/span&gt;">I'm Nadav, a short-form editor. For the past two years I've been cutting clips built for one thing: getting people to watch <span class="serif">until the end.</span></p>
+          <p data-he="אני עורך קטעים מפודקאסטים וסרטוני דיבור למצלמה, פרסומות למותגים ולמוצרים, עריכות מצחיקות, ועריכות מוזיקה ואסתטיקה. אני חותך בפרמייר פרו ובונה אפקטים של טקסט ומושן באפטר אפקטס.">I edit podcast and talking-head clips, brand and product ads, funny edits, and music and aesthetic edits. I cut in Premiere Pro and build text effects and motion in After Effects.</p>
+          <p data-he="אני עובד עם לקוחות באנגלית ובעברית, הכול אונליין.">I work with clients in English and Hebrew, fully online.</p>
         </div>
         <aside class="facts rv" aria-label="Quick facts">
           <ul>
-            <li>Editing <span>1–2 years</span></li>
-            <li>Clip length <span>20 sec – 1 min</span></li>
-            <li>Software <span>Premiere Pro · After Effects</span></li>
-            <li>Languages <span>English · Hebrew</span></li>
-            <li>Reply time <span>Within an hour</span></li>
+            <li data-he="ניסיון בעריכה &lt;span&gt;שנתיים&lt;/span&gt;">Editing experience <span>2 years</span></li>
+            <li data-he="אורך סרטון &lt;span&gt;20 שניות עד דקה&lt;/span&gt;">Clip length <span>20 sec – 1 min</span></li>
+            <li data-he="תוכנות &lt;span&gt;Premiere Pro · After Effects&lt;/span&gt;">Software <span>Premiere Pro · After Effects</span></li>
+            <li data-he="שפות &lt;span&gt;אנגלית · עברית&lt;/span&gt;">Languages <span>English · Hebrew</span></li>
+            <li data-he="זמן תגובה &lt;span&gt;תוך שעה&lt;/span&gt;">Reply time <span>Within an hour</span></li>
           </ul>
         </aside>
       </div>
@@ -524,33 +629,33 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
 
     <!-- CH 06: process, stacking cards -->
     <section class="sec" id="process">
-      <div class="chap rv"><b>CH.05</b> The process</div>
-      <h2 class="h2 split">How it <em>works</em></h2>
+      <div class="chap rv" data-he="&lt;b&gt;CH.05&lt;/b&gt; התהליך"><b>CH.05</b> The process</div>
+      <h2 class="h2 split" data-he="איך זה &lt;em&gt;עובד&lt;/em&gt;">How it <em>works</em></h2>
       <div class="stack">
-        <div class="card" style="--i:0"><span class="n">01</span><div><h3>You send raw footage</h3><p>Upload your clips and tell me what the video is for and what style you like.</p></div></div>
-        <div class="card" style="--i:1"><span class="n">02</span><div><h3>I cut the clip</h3><p>I pick the best moments and build a strong hook in the first seconds.</p></div></div>
-        <div class="card" style="--i:2"><span class="n">03</span><div><h3>I add the effects</h3><p>Text effects, music, sound effects and transitions that match your style.</p></div></div>
-        <div class="card" style="--i:3"><span class="n">04</span><div><h3>You get the final clip</h3><p>Send me any changes, I fix them, and you get a file ready to post.</p></div></div>
+        <div class="card" style="--i:0"><span class="n">01</span><div><h3 data-he="אתם שולחים חומר גלם">You send raw footage</h3><p data-he="מעלים את הקטעים ומספרים לי בשביל מה הסרטון ואיזה סגנון אתם אוהבים.">Upload your clips and tell me what the video is for and what style you like.</p></div></div>
+        <div class="card" style="--i:1"><span class="n">02</span><div><h3 data-he="אני חותך את הסרטון">I cut the clip</h3><p data-he="אני בוחר את הרגעים הכי טובים ובונה פתיח חזק כבר בשניות הראשונות.">I pick the best moments and build a strong hook in the first seconds.</p></div></div>
+        <div class="card" style="--i:2"><span class="n">03</span><div><h3 data-he="אני מוסיף את האפקטים">I add the effects</h3><p data-he="אפקטים של טקסט, מוזיקה, אפקטים קוליים ומעברים שמתאימים לסגנון שלכם.">Text effects, music, sound effects and transitions that match your style.</p></div></div>
+        <div class="card" style="--i:3"><span class="n">04</span><div><h3 data-he="אתם מקבלים סרטון מוכן">You get the final clip</h3><p data-he="שולחים לי תיקונים, אני מתקן, ומקבלים קובץ מוכן להעלאה.">Send me any changes, I fix them, and you get a file ready to post.</p></div></div>
       </div>
-      <div class="length" id="length"><span>Every clip is</span><b>20 sec</b><span class="bar"><i></i></span><b>1 min</b></div>
+      <div class="length" id="length"><span data-he="כל סרטון הוא">Every clip is</span><b data-he="20 שנ׳">20 sec</b><span class="bar"><i></i></span><b data-he="דקה">1 min</b></div>
     </section>
   </div>
 
   <!-- CH 07: contact -->
   <section class="contact" id="contact">
     <canvas id="ribbons2" aria-hidden="true"></canvas>
-    <div class="chap rv"><b>CH.06</b> Final cut</div>
-    <h2 class="split">Have raw footage? <em>Let's make it a clip.</em></h2>
-    <p class="rv">Message me with what you're making and how many clips you need.</p>
-    <div class="rv"><div class="reply"><i></i>I reply within an hour</div></div>
+    <div class="chap rv" data-he="&lt;b&gt;CH.06&lt;/b&gt; הגרסה הסופית"><b>CH.06</b> Final cut</div>
+    <h2 class="split" data-he="יש לכם חומר גלם? &lt;em&gt;בואו נהפוך אותו לסרטון.&lt;/em&gt;">Have raw footage? <em>Let's make it a clip.</em></h2>
+    <p class="rv" data-he="שלחו לי הודעה עם מה שאתם יוצרים וכמה סרטונים אתם צריכים.">Message me with what you're making and how many clips you need.</p>
+    <div class="rv"><div class="reply" data-he="&lt;i&gt;&lt;/i&gt;אני עונה תוך שעה"><i></i>I reply within an hour</div></div>
     <div class="reach rv">
-      <a href="https://www.instagram.com/nadav.salterrr/" target="_blank" rel="noopener"><small>Instagram</small><span class="v">@nadav.salterrr ↗</span></a>
-      <div><small>Discord</small><div class="row"><span class="v" id="dc">cylus_345</span><button class="copy" type="button" data-copy="dc">Copy</button></div></div>
-      <div class="mailcard"><small>Email</small>
+      <a href="https://www.instagram.com/nadav.salterrr/" target="_blank" rel="noopener"><small data-he="אינסטגרם">Instagram</small><span class="v">@nadav.salterrr ↗</span></a>
+      <div><small data-he="דיסקורד">Discord</small><div class="row"><span class="v" id="dc">cylus_345</span><button class="copy" type="button" data-copy="dc" data-he="העתק">Copy</button></div></div>
+      <div class="mailcard"><small data-he="מייל">Email</small>
         <div class="row mailrow">
           <span class="v" id="em" aria-live="polite"></span>
-          <span class="mailwrap"><button class="mailbtn" type="button" id="mailBtn" aria-label="Show my email address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>Tap to reveal</span></button></span>
-          <button class="copy" type="button" data-copy="em" id="emCopy" hidden>Copy</button>
+          <span class="mailwrap"><button class="mailbtn" type="button" id="mailBtn" aria-label="Show my email address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span data-he="הקישו לחשיפה">Tap to reveal</span></button></span>
+          <button class="copy" type="button" data-copy="em" id="emCopy" hidden data-he="העתק">Copy</button>
         </div>
       </div>
     </div>
@@ -558,12 +663,12 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
 </main>
 
 <footer>
-  <span>© 2026 Nadav Salter · Short-form video editor</span>
+  <span data-he="© 2026 נדב סלטר · עורך וידאו לתוכן קצר">© 2026 Nadav Salter · Short-form video editor</span>
   <nav class="legal-links" aria-label="Legal">
-    <button type="button" data-legal="privacy">Privacy Policy</button>
-    <button type="button" data-legal="access">Accessibility Statement</button>
-    <button type="button" data-legal="terms">Terms of Use</button>
-    <button type="button" data-legal="cookies">Cookie Settings</button>
+    <button type="button" data-legal="privacy" data-he="מדיניות פרטיות">Privacy Policy</button>
+    <button type="button" data-legal="access" data-he="הצהרת נגישות">Accessibility Statement</button>
+    <button type="button" data-legal="terms" data-he="תנאי שימוש">Terms of Use</button>
+    <button type="button" data-legal="cookies" data-he="הגדרות עוגיות">Cookie Settings</button>
   </nav>
 </footer>
 <dialog id="legal" aria-labelledby="legalTitle">
@@ -576,12 +681,23 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
 <div class="hover-card" id="hoverCard" aria-hidden="true"></div>
 <dialog id="player" aria-label="Video player">
   <div id="media"></div>
-  <div class="cap"><span id="capTitle"></span><button type="button" id="close">Close</button></div>
+  <div class="cap"><span id="capTitle"></span><button type="button" id="close" data-he="סגירה">Close</button></div>
 </dialog>
 
 <script>
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(pointer: fine)").matches;
+
+/* ===== Language: English / Hebrew ===== */
+let LANG = "en";   /* always opens in English; visitors can switch to Hebrew */
+const L = (en, he) => LANG === "he" ? he : en;
+function applyLang(save) {
+  const H = LANG === "he";
+  document.documentElement.lang = LANG; document.documentElement.dir = H ? "rtl" : "ltr"; document.body.classList.toggle("he", H);
+  document.querySelectorAll("[data-he]").forEach(el => { if (el.dataset.en === undefined) el.dataset.en = el.innerHTML; el.innerHTML = H ? el.dataset.he : el.dataset.en; });
+  document.querySelectorAll("#lang [data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === LANG));
+  dispatchEvent(new Event("langchange"));
+}
 const noSave = v => { v.setAttribute("controlslist", "nodownload noplaybackrate"); v.disablePictureInPicture = true; v.addEventListener("contextmenu", e => e.preventDefault()); };
 document.querySelectorAll("video").forEach(noSave);
 
@@ -677,10 +793,10 @@ ribbons(document.getElementById("ribbons2"), { cols: [[247, 231, 220], [95, 132,
   const items = [...sec.querySelectorAll(".si")], layers = [...sec.querySelectorAll(".layer")], big = document.getElementById("bigword");
   const num = document.getElementById("statNum"), lab = document.getElementById("statLab"), bar = document.getElementById("storyProg"), dev = document.getElementById("storyDev");
   const STEPS = [
-    { word: "RAW", num: "45s", lab: "of raw footage", bg: "#07080a", filt: "grayscale(.7) contrast(.8) brightness(1.1)" },
-    { word: "CUT", num: "20s", lab: "after the cut", bg: "#0d1318", filt: "grayscale(.3) contrast(.95)" },
-    { word: "TEXT", num: "1st", lab: "second hooks them", bg: "#16222c", filt: "none" },
-    { word: "SOUND", num: "100%", lab: "watched to the end", bg: "#1f2e3a", filt: "saturate(1.25) contrast(1.08)" }
+    { word: "RAW", num: "45s", lab: "of raw footage", labHe: "של חומר גלם", bg: "#07080a", filt: "grayscale(.7) contrast(.8) brightness(1.1)" },
+    { word: "CUT", num: "20s", lab: "after the cut", labHe: "אחרי החיתוך", bg: "#0d1318", filt: "grayscale(.3) contrast(.95)" },
+    { word: "TEXT", num: "1st", lab: "second hooks them", labHe: "השנייה הראשונה תופסת אותם", bg: "#16222c", filt: "none" },
+    { word: "SOUND", num: "100%", lab: "watched to the end", labHe: "צפו עד הסוף", bg: "#1f2e3a", filt: "saturate(1.25) contrast(1.08)" }
   ];
   let cur = -1;
   function set(i) {
@@ -688,7 +804,7 @@ ribbons(document.getElementById("ribbons2"), { cols: [[247, 231, 220], [95, 132,
     items.forEach((el, k) => el.classList.toggle("on", k === i));
     layers.forEach(l => l.classList.toggle("on", +l.dataset.l === i));
     big.textContent = s.word; pin.style.backgroundColor = s.bg; vid.style.filter = s.filt;
-    num.textContent = s.num; lab.textContent = s.lab;
+    num.textContent = s.num; lab.textContent = L(s.lab, s.labHe);
   }
   new IntersectionObserver(es => { if (es[0].isIntersecting) vid.play().catch(() => {}); else vid.pause(); }).observe(pin);
   function upd() {
@@ -699,6 +815,7 @@ ribbons(document.getElementById("ribbons2"), { cols: [[247, 231, 220], [95, 132,
     if (!reduce) dev.style.transform = "perspective(1200px) rotateY(" + (Math.sin(p * Math.PI * 2) * 14).toFixed(2) + "deg) rotateX(" + (Math.cos(p * Math.PI * 2) * 4).toFixed(2) + "deg) scale(" + (.92 + Math.sin(p * Math.PI) * .12).toFixed(3) + ")";
   }
   addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd); set(0); upd();
+  addEventListener("langchange", () => { cur = -1; upd(); });
 })();
 
 /* ===== Creators ===== */
@@ -706,18 +823,22 @@ const CLIENTS = [
   { name: "K. Shami", initials: "KS", handle: "@syrianpsych0", subs: 314000 + 1900000 + 642700 + 555000,
     split: "YouTube 314K · TikTok 2.5M · Instagram 555K",
     about: "Self-improvement and looksmaxxing creator known for his reaction videos and tier lists. I edit short-form clips for his channel.",
+    aboutHe: "יוצר תוכן על שיפור עצמי ולוקסמקסינג, מוכר מסרטוני התגובה ודירוגי הטירים שלו. אני עורך לו סרטונים קצרים לערוץ.",
     links: [["YouTube", "https://www.youtube.com/@syrianpsych0"], ["TikTok", "https://www.tiktok.com/@syrianpsycho"], ["Instagram", "https://www.instagram.com/syrianpsycho/"]] },
   { name: "Dillon Latham", initials: "DL", handle: "@dillonlatham", subs: 1060000 + 2000000 + 503000 + 5618,
     split: "TikTok 2M · YouTube 1.06M · Instagram 503K · X 5.6K",
     about: "Hair, style and glow-up creator, and founder of the hair care brand Simpletics. I edit short-form clips for his channel.",
+    aboutHe: "יוצר תוכן על שיער, סטייל וגלואפ, ומייסד מותג טיפוח השיער Simpletics. אני עורך לו סרטונים קצרים לערוץ.",
     links: [["TikTok", "https://www.tiktok.com/@dillon.latham"], ["YouTube", "https://www.youtube.com/@dillonlatham"], ["Instagram", "https://www.instagram.com/dillonxlatham/"], ["X", "https://x.com/Dillonxlatham"]] },
   { name: "TheCohen", initials: "TC", handle: "@TheCohen1", subs: 878000 + 549100 + 130000,
     split: "YouTube 878K · TikTok 549K · Instagram 130K",
     about: "Israeli YouTuber and performer Idan Cohen. I edit short-form clips for his channel.",
+    aboutHe: "היוטיובר והפרפורמר הישראלי עידן כהן. אני עורך לו סרטונים קצרים לערוץ.",
     links: [["YouTube", "https://www.youtube.com/@TheCohen1"], ["TikTok", "https://www.tiktok.com/@idanofficial_"], ["Instagram", "https://www.instagram.com/idanofficial_/"]] },
   { name: "MasterOhad", initials: "MO", handle: "@MasterOhad", subs: 569000 + 126600 + 113000,
     split: "YouTube 569K · TikTok 127K · Instagram 113K",
     about: "Israeli YouTuber and Reels creator Ohad Avitbul. I edit short-form clips for his channel.",
+    aboutHe: "היוטיובר ויוצר הרילס הישראלי אוהד אביטבול. אני עורך לו סרטונים קצרים לערוץ.",
     links: [["YouTube", "https://www.youtube.com/@MasterOhad"], ["TikTok", "https://www.tiktok.com/@masterohadinio7"], ["Instagram", "https://www.instagram.com/ohad.avitbul/"]] }
 ];
 const ICONS = {
@@ -734,8 +855,8 @@ const ICONS = {
     const el = document.createElement("div"); el.className = "crow rv"; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-expanded", "false");
     el.innerHTML = '<span class="idx">0' + (i + 1) + '</span><span class="nm"></span><span class="rc"></span><div class="more"><div><p></p><div class="split-n"></div><div class="links"></div></div></div>';
     el.querySelector(".nm").textContent = c.name;
-    el.querySelector(".rc").innerHTML = fmt(c.subs) + "<small>followers</small>";
-    el.querySelector("p").textContent = c.about;
+    el.querySelector(".rc").innerHTML = fmt(c.subs) + '<small data-he="עוקבים">followers</small>';
+    el.querySelector("p").textContent = c.about; el.querySelector("p").dataset.he = c.aboutHe;
     el.querySelector(".split-n").textContent = c.handle + " · " + c.split;
     const links = el.querySelector(".links");
     c.links.forEach(([n, u]) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[n] + '</svg>' + n; a.addEventListener("click", e => e.stopPropagation()); links.appendChild(a); });
@@ -747,7 +868,7 @@ const ICONS = {
     list.appendChild(el);
   });
   const you = document.createElement("a"); you.className = "crow you rv"; you.href = "#contact"; you.style.textDecoration = "none";
-  you.innerHTML = '<span class="idx">0' + (CLIENTS.length + 1) + '</span><span class="nm">Your channel</span><span class="rc">→<small>let\'s talk</small></span>';
+  you.innerHTML = '<span class="idx">0' + (CLIENTS.length + 1) + '</span><span class="nm" data-he="הערוץ שלך">Your channel</span><span class="rc">→<small data-he="בואו נדבר">let\'s talk</small></span>';
   list.appendChild(you);
   addEventListener("pointermove", e => { card.style.left = (e.clientX + 130) + "px"; card.style.top = e.clientY + "px"; });
 
@@ -761,28 +882,130 @@ const ICONS = {
 
 /* ===== Work ===== */
 const SECTIONS = [
-  { folder: "talking-head", name: "Podcasts & talking heads", note: "Podcast and talking-head clips with strong hooks, animated text and B-roll." },
-  { folder: "brand", name: "Brand & product ads", note: "Short ads and product clips that sell without feeling like an ad." },
-  { folder: "funny", name: "Funny & meme edits", note: "Comedy timing, meme edits, sound effects and fast cuts." },
-  { folder: "music", name: "Music & aesthetic", note: "Edits cut to the beat, with transitions, color and mood." }
+  { folder: "talking-head", name: "Podcasts & talking heads", note: "Podcast and talking-head clips with strong hooks, animated text and B-roll.", nameHe: "פודקאסטים ודיבור למצלמה", noteHe: "קטעים מפודקאסטים וסרטוני דיבור למצלמה, עם פתיחים חזקים, טקסט מונפש וצילומי אווירה." },
+  { folder: "brand", name: "Brand & product ads", note: "Short ads and product clips that sell without feeling like an ad.", nameHe: "פרסומות למותגים ומוצרים", noteHe: "פרסומות קצרות וסרטוני מוצר שמוכרים בלי להרגיש כמו פרסומת." },
+  { folder: "funny", name: "Funny & meme edits", note: "Comedy timing, meme edits, sound effects and fast cuts.", nameHe: "עריכות מצחיקות ומימים", noteHe: "תזמון קומי, עריכות מימים, אפקטים קוליים וחיתוכים מהירים." },
+  { folder: "music", name: "Music & aesthetic", note: "Edits cut to the beat, with transitions, color and mood.", nameHe: "מוזיקה ואסתטיקה", noteHe: "עריכות על הביט, עם מעברים, צבע ואווירה." },
+  { folder: "hebrew", name: "Hebrew content", note: "Clips in Hebrew for Israeli creators and brands, with Hebrew captions that read right to left.", nameHe: "תוכן בעברית", noteHe: "סרטונים בעברית ליוצרים ולמותגים ישראלים, עם כתוביות בעברית מימין לשמאל." }
 ];
 const WORK = [
+  { folder: "talking-head", title: "Dillon Latham hair test", src: "work/talking-head/01-Dillon%20Latham%20hair%20test.mp4", poster: "work/talking-head/01-Dillon%20Latham%20hair%20test.jpg" },
+  { folder: "talking-head", title: "Dillon Latham hair types", src: "work/talking-head/02-Dillon%20Latham%20hair%20types.mp4", poster: "work/talking-head/02-Dillon%20Latham%20hair%20types.jpg" },
   { folder: "brand", title: "K. Shami supplement ad", src: "work/brand/01-K.%20Shami%20supplement%20ad.mp4", poster: "work/brand/01-K.%20Shami%20supplement%20ad.jpg" },
   { folder: "brand", title: "Dillon Latham Simpletics ad", src: "work/brand/02-Dillon%20Latham%20Simpletics%20ad.mp4", poster: "work/brand/02-Dillon%20Latham%20Simpletics%20ad.jpg" },
+  { folder: "funny", title: "Dillon Latham funny edit", src: "work/funny/01-Dillon%20Latham%20funny%20edit.mp4", poster: "work/funny/01-Dillon%20Latham%20funny%20edit.jpg" },
   { folder: "music", title: "BoyWithUke music edit", src: "work/music/01-BoyWithUke%20music%20edit.mp4", poster: "work/music/01-BoyWithUke%20music%20edit.jpg" }
 ];
 (function () {
   const chips = document.getElementById("chips"), panels = document.getElementById("panels"), note = document.getElementById("workNote");
   let current = "all";
+  let ind = null, drop = null, dragged = false;
   function renderChips() {
     chips.innerHTML = "";
-    [{ folder: "all", name: "All work" }].concat(SECTIONS).forEach(s => {
-      const b = document.createElement("button"); b.className = "chip"; b.type = "button";
+    const goo = document.createElement("div"); goo.className = "chip-goo"; goo.setAttribute("aria-hidden", "true");
+    ind = document.createElement("span"); ind.className = "chip-ind"; drop = document.createElement("span"); drop.className = "chip-drop";
+    goo.append(drop, ind); chips.appendChild(goo);
+    [{ folder: "all", name: "All work", nameHe: "כל העבודות" }].concat(SECTIONS).forEach(s => {
+      const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.f = s.folder;
       b.setAttribute("aria-pressed", s.folder === current);
       const n = s.folder === "all" ? WORK.length : WORK.filter(w => w.folder === s.folder).length;
-      b.innerHTML = s.name + "<span>" + n + "</span>";
-      b.onclick = () => { current = s.folder; renderChips(); renderPanels(); };
+      b.innerHTML = L(s.name, s.nameHe) + "<span>" + n + "</span>";
+      b.onclick = () => { if (dragged) { dragged = false; return; } select(s.folder); };
       chips.appendChild(b);
+    });
+    requestAnimationFrame(() => place(chips.querySelector('[aria-pressed="true"]')));
+  }
+  const box = el => ({ l: el.offsetLeft, w: el.offsetWidth });
+  function place(el) { if (!el) return; const b = box(el); ind.style.left = b.l + "px"; ind.style.width = b.w + "px"; ind.style.top = el.offsetTop + "px"; ind.style.height = el.offsetHeight + "px"; }
+  /* slide the glass pill to a chip, stretching across both on the way like liquid */
+  function slideTo(el) {
+    const from = { l: ind.offsetLeft, w: ind.offsetWidth }, to = box(el);
+    ind.getAnimations().forEach(a => a.cancel()); drop.getAnimations().forEach(a => a.cancel());
+    place(el);
+    if (reduce || (from.l === to.l && from.w === to.w)) return;
+    const right = to.l > from.l, fL = from.l, fR = from.l + from.w, tL = to.l, tR = to.l + to.w, dist = Math.abs(tL - fL);
+    const lead = p => 1 - Math.pow(1 - Math.min(1, p * 1.1), 5);
+    const trail = p => p < .5 ? 16 * p ** 5 : 1 - Math.pow(-2 * p + 2, 5) / 2;
+    const K = 48, frames = [], D = Math.min(1100, 650 + dist * .4);
+    for (let i = 0; i <= K; i++) {
+      const p = i / K, a = right ? trail(p) : lead(p), b = right ? lead(p) : trail(p);
+      const L = fL + (tL - fL) * a, R = fR + (tR - fR) * b, s = Math.sin(p * Math.PI);
+      frames.push({ left: L + "px", width: Math.max(10, R - L) + "px", transform: `scaleY(${(1 - s * .1).toFixed(3)})` });
+    }
+    ind.animate(frames, { duration: D, easing: "linear" });
+    /* a little droplet breaks off the back and gets pulled into the pill, like liquid */
+    const h = ind.offsetHeight, dw = Math.min(from.w, to.w) * .45, fc = fL + from.w / 2, tc = tL + to.w / 2;
+    drop.animate([
+      { left: (fc - dw / 2) + "px", width: dw + "px", height: h * .8 + "px", top: (ind.offsetTop + h * .1) + "px", opacity: 1, transform: "scale(1)" },
+      { left: (fc + (tc - fc) * .45 - dw / 2) + "px", opacity: 1, transform: "scale(.85)", offset: .55 },
+      { left: (tc - dw / 2) + "px", width: dw + "px", height: h * .8 + "px", top: (ind.offsetTop + h * .1) + "px", opacity: 1, transform: "scale(.3)" }
+    ], { duration: D * 1.05, delay: 60, easing: "cubic-bezier(.45,0,.2,1)", fill: "backwards" });
+  }
+  function select(f) {
+    if (f === current) return;
+    current = f;
+    chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.f === f));
+    const el = chips.querySelector(`[data-f="${f}"]`);
+    slideTo(el);
+    if (chips.scrollWidth > chips.clientWidth) { const y = scrollY; el.scrollIntoView({ inline: "center", block: "nearest", behavior: reduce ? "auto" : "smooth" }); if (scrollY !== y) scrollTo(0, y); }
+    swapPanels();
+  }
+  /* press the selected pill and drag it along the row, it snaps to the nearest category */
+  (function () {
+    let d = null;
+    chips.addEventListener("pointerdown", e => {
+      const c = e.target.closest(".chip"); if (!c || c.getAttribute("aria-pressed") !== "true") return;
+      d = { x: e.clientX, l: ind.offsetLeft, w: ind.offsetWidth, moved: false, id: e.pointerId };
+      ind.classList.add("press");
+    });
+    chips.addEventListener("pointermove", e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x;
+      if (!d.moved && Math.abs(dx) < 6) return;
+      if (!d.moved) { d.moved = true; chips.setPointerCapture(e.pointerId); ind.classList.add("drag"); chips.classList.add("dragging"); }
+      const all = [...chips.querySelectorAll(".chip")], first = box(all[0]), last = box(all[all.length - 1]);
+      const center = Math.max(first.l + 20, Math.min(last.l + last.w - 20, d.l + d.w / 2 + dx));
+      let near = all[0], best = 1e9; all.forEach(c => { const b = box(c), dist = Math.abs(b.l + b.w / 2 - center); if (dist < best) { best = dist; near = c; } });
+      const w = box(near).w; ind.style.width = w + "px"; ind.style.left = (center - w / 2) + "px";
+      all.forEach(c => c.classList.toggle("hov", c === near));
+      d.near = near;
+    });
+    const up = e => {
+      if (!d) return;
+      ind.classList.remove("press", "drag"); chips.classList.remove("dragging");
+      chips.querySelectorAll(".chip").forEach(c => c.classList.remove("hov"));
+      if (d.moved) { dragged = true; setTimeout(() => dragged = false, 50); const n = d.near; if (n.dataset.f === current) slideTo(n); else select(n.dataset.f); }
+      d = null;
+    };
+    chips.addEventListener("pointerup", up); chips.addEventListener("pointercancel", up);
+    addEventListener("resize", () => place(chips.querySelector('[aria-pressed="true"]')));
+  })();
+  /* cards fade out, then the new set rises in one after another */
+  function swapPanels() {
+    const E = "cubic-bezier(.22,1,.36,1)";
+    if (reduce) return renderPanels();
+    const before = {}; [...panels.children].forEach(c => { if (c.dataset.k) before[c.dataset.k] = c.getBoundingClientRect(); });
+    const sl = panels.scrollLeft;
+    renderPanels(); panels.scrollLeft = 0;
+    let n = 0;
+    [...panels.children].forEach(c => {
+      const r = c.getBoundingClientRect(), b = before[c.dataset.k];
+      if (b) {
+        c.animate([{ transform: `translate(${b.left - r.left - sl * 0}px, ${b.top - r.top}px)` }, { transform: "none" }], { duration: 750, easing: E });
+      } else {
+        c.animate([{ opacity: 0, transform: "translateY(26px) scale(.94)", filter: "blur(10px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+          { duration: 800, delay: 80 + n++ * 70, easing: E, fill: "backwards" });
+      }
+    });
+    /* ghosts of the cards that left, fading out where they were */
+    Object.keys(before).forEach(k => {
+      if (panels.querySelector(`[data-k="${CSS.escape(k)}"]`)) return;
+      const r = before[k], img = document.createElement("div");
+      const it = WORK.find(w => w.src === k);
+      Object.assign(img.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: (r.width * 16 / 9) + "px", borderRadius: "16px",
+        background: `url("${it ? it.poster : ""}") center/cover`, pointerEvents: "none", zIndex: 5 });
+      document.body.appendChild(img);
+      img.animate([{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "scale(.9) translateY(10px)", filter: "blur(12px)" }], { duration: 450, easing: E, fill: "forwards" }).finished.then(() => img.remove());
     });
   }
   function vid(it, cls) {
@@ -790,20 +1013,20 @@ const WORK = [
   }
   function renderPanels() {
     const sec = SECTIONS.find(s => s.folder === current);
-    note.textContent = sec ? sec.note : "Every edit in one place. Pick a category to filter.";
+    note.textContent = sec ? L(sec.note, sec.noteHe) : L("Every edit in one place. Pick a category to filter.", "כל העריכות במקום אחד. בחרו קטגוריה כדי לסנן.");
     const items = current === "all" ? WORK : WORK.filter(w => w.folder === current);
     panels.innerHTML = "";
-    if (!items.length) { panels.innerHTML = '<div class="soon"><b>New edits coming soon</b>This section is being filled right now.</div>'; return; }
+    if (!items.length) { panels.innerHTML = L('<div class="soon"><b>New edits coming soon</b>This section is being filled right now.</div>', '<div class="soon"><b>עריכות חדשות בקרוב</b>הקטגוריה הזאת מתמלאת ממש עכשיו.</div>'); return; }
     items.forEach(it => {
-      const p = document.createElement("article"); p.className = "panel";
+      const p = document.createElement("article"); p.className = "panel"; p.dataset.k = it.src;
       const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Play " + it.title);
       const main = document.createElement("div"); main.className = "v"; const mv = vid(it); main.appendChild(mv);
       b.innerHTML = '<span class="pl"></span><i class="bar"></i>'; b.prepend(main);
       const h = document.createElement("h3"); h.textContent = it.title;
       const meta = document.createElement("span"); meta.className = "meta";
-      const cat = SECTIONS.find(s => s.folder === it.folder).name; meta.textContent = cat;
+      const sc = SECTIONS.find(s => s.folder === it.folder), cat = L(sc.name, sc.nameHe); meta.textContent = cat;
       const bar = b.querySelector(".bar");
-      mv.addEventListener("loadedmetadata", () => { meta.textContent = cat + " · " + Math.round(mv.duration) + " sec"; });
+      mv.addEventListener("loadedmetadata", () => { meta.textContent = cat + " · " + Math.round(mv.duration) + L(" sec", " שנ׳"); });
       mv.addEventListener("timeupdate", () => { if (mv.duration) bar.style.width = (mv.currentTime / mv.duration * 100) + "%"; });
       b.addEventListener("mouseenter", () => mv.play().catch(() => {}));
       b.addEventListener("mouseleave", () => mv.pause());
@@ -812,6 +1035,7 @@ const WORK = [
     });
   }
   renderChips(); renderPanels();
+  addEventListener("langchange", () => { renderChips(); renderPanels(); });
 
   /* Work is read from this repository's folders, like before: upload a video into work/<folder>/ on GitHub
      and it shows up here. A .jpg with the same name becomes its cover. "01-nike-ad.mp4" shows as "Nike ad". */
@@ -819,7 +1043,7 @@ const WORK = [
   const titleFrom = n => { const s = n.replace(/\.[^.]+$/, "").replace(/^\d+[\s._-]*/, "").replace(/[-_]+/g, " ").trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : n; };
   Promise.all(SECTIONS.map(async sec => {
     const r = await fetch("https://api.github.com/repos/nadavsalter/nadavsalter.github.io/contents/work/" + sec.folder);
-    if (!r.ok) throw new Error("api");
+    if (!r.ok) return [];
     const list = (await r.json()).filter(f => f.type === "file"), base = n => n.replace(/\.[^.]+$/, "");
     const url = n => "work/" + sec.folder + "/" + encodeURIComponent(n);
     const covers = {}; list.filter(f => IMAGE.test(f.name)).forEach(f => covers[base(f.name)] = url(f.name));
@@ -885,7 +1109,7 @@ if (fine && !reduce) {
     b.addEventListener("pointerleave", () => b.style.transform = "");
   });
   const dot = document.getElementById("dot"); let dx = 0, dy = 0, tx = 0, ty = 0;
-  addEventListener("pointermove", e => { tx = e.clientX; ty = e.clientY; dot.classList.add("on"); dot.classList.toggle("big", !!e.target.closest("a, button, .crow")); });
+  addEventListener("pointermove", e => { tx = e.clientX; ty = e.clientY; dot.classList.add("on"); const onVid = !!e.target.closest(".panel button, .frame, video, .chips"); dot.classList.toggle("big", !onVid && !!e.target.closest("a, button, .crow")); dot.style.opacity = onVid ? 0 : ""; });
   document.addEventListener("pointerleave", () => dot.classList.remove("on"));
   (function loop() { dx += (tx - dx) * .25; dy += (ty - dy) * .25; dot.style.transform = "translate(" + dx + "px," + dy + "px)"; requestAnimationFrame(loop); })();
 }
@@ -985,9 +1209,68 @@ if (fine && !reduce) {
       <p>Sites you open from my links, such as YouTube, TikTok or Instagram, have their own cookie settings.</p>
       <small>Last updated November 2026</small>`]
   };
+
+  const CH = 'אפשר לפנות אליי באינסטגרם (<a href="https://www.instagram.com/nadav.salterrr/" target="_blank" rel="noopener">@nadav.salterrr</a>), בדיסקורד (cylus_345), או במייל שמופיע באזור יצירת הקשר.';
+  const PAGES_HE = {
+    privacy: ["מדיניות פרטיות", `
+      <p>זה תיק העבודות האישי שלי. אני לא מבקש ממך שום מידע אישי, ואין באתר חשבונות, הרשמות או טפסים.</p>
+      <h3>מה האתר אוסף</h3>
+      <p>שום דבר באופן ישיר. אין כלי ניתוח, אין מעקב פרסומי ואין פיקסלים, ואני לא מוכר או משתף מידע.</p>
+      <h3>שירותים שהאתר נטען מהם</h3>
+      <ul>
+        <li><b>GitHub Pages</b> מארח את האתר. כמו כל שירות אחסון, הוא עשוי לשמור רישומי שרת רגילים, כמו כתובת IP וסוג דפדפן, לצורכי אבטחה.</li>
+        <li><b>Google Fonts</b> מספק את הגופנים, ולכן הדפדפן שלך פונה לגוגל כדי לטעון אותם.</li>
+        <li><b>GitHub</b> גם מספק את רשימת הסרטונים שמופיעה באזור העבודות.</li>
+      </ul>
+      <h3>כשפונים אליי</h3>
+      <p>אם שלחת לי הודעה באינסטגרם, בדיסקורד או במייל, אני משתמש במה ששלחת רק כדי לענות ולעבוד על הפרויקט שלך. אני לא מוסיף אף אחד לרשימת תפוצה.</p>
+      <h3>קישורים לאתרים אחרים</h3>
+      <p>קישורים ליוטיוב, טיקטוק, אינסטגרם, X ודיסקורד מובילים לאתרים עם מדיניות פרטיות משלהם.</p>
+      <h3>שאלות ובקשות</h3>
+      <p>${CH}</p>
+      <small>עודכן לאחרונה: נובמבר 2026</small>`],
+    access: ["הצהרת נגישות", `
+      <p>חשוב לי שהאתר יהיה נוח לשימוש לכולם, כולל למי שמשתמש בקורא מסך, במקלדת או בטכנולוגיה מסייעת אחרת. האתר שואף לעמוד בהנחיות WCAG 2.1 ברמה AA.</p>
+      <h3>מה כבר קיים</h3>
+      <ul>
+        <li>אפשר להגיע לכל דבר ולהשתמש בו עם המקלדת, עם מסגרת מיקוד ברורה.</li>
+        <li>לכפתורים, לקישורים ולסרטונים יש תוויות טקסט לקוראי מסך.</li>
+        <li>אם במכשיר מוגדר להפחית תנועה, האנימציות נכבות.</li>
+        <li>טקסט בהיר על רקע כהה, עם ניגודיות גבוהה.</li>
+        <li>העיצוב מתאים את עצמו לטלפונים, טאבלטים ומחשבים, ואפשר להגדיל את התצוגה.</li>
+        <li>לסרטונים יש כפתורי הפעלה, ואת/ה מחליט/ה מתי יש סאונד.</li>
+      </ul>
+      <h3>מגבלות ידועות</h3>
+      <p>הסרטונים בתיק העבודות הם עריכות שעשיתי ללקוחות, והכתוביות שלהם הן חלק מהסרטון עצמו. אין להם קובצי כתוביות נפרדים או תיאור קולי.</p>
+      <h3>נתקלת בבעיה?</h3>
+      <p>אם משהו באתר קשה לשימוש, אפשר לספר לי ואני אתקן את זה בהקדם. ${CH}</p>
+      <small>עודכן לאחרונה: נובמבר 2026</small>`],
+    terms: ["תנאי שימוש", `
+      <p>השימוש באתר מהווה הסכמה לתנאים האלה.</p>
+      <h3>העבודות שמוצגות כאן</h3>
+      <p>הסרטונים באתר הם עריכות שעשיתי ללקוחות, והם מוצגים כדי להראות את העבודה שלי. חומרי הגלם, המותגים והערוצים שייכים לבעליהם, והעריכות שייכות לי וללקוחות שלי.</p>
+      <h3>בבקשה לא להשתמש בהם</h3>
+      <p>אין להוריד, להעתיק, להעלות מחדש או להשתמש בסרטונים, בטקסטים או בעיצוב של האתר בלי אישור בכתב.</p>
+      <h3>יוצרים ומספרים</h3>
+      <p>שמות היוצרים והערוצים מופיעים כדי להראות למי ערכתי. מספרי העוקבים מעוגלים ונבדקו בנובמבר 2026. הם משתנים עם הזמן ומוצגים לידיעה בלבד.</p>
+      <h3>בלי התחייבות</h3>
+      <p>האתר מוצג כמו שהוא. אני משתדל שיהיה מדויק וזמין, אבל לא יכול להבטיח שהוא תמיד בלי טעויות או תמיד באוויר. עבודה עם לקוח מוסכמת בנפרד מול אותו לקוח.</p>
+      <h3>שינויים</h3>
+      <p>ייתכן שאעדכן את התנאים. התאריך למטה מראה את הגרסה האחרונה.</p>
+      <p>שאלות? ${CH}</p>
+      <small>עודכן לאחרונה: נובמבר 2026</small>`],
+    cookies: ["הגדרות עוגיות", `
+      <p>האתר לא משתמש בעוגיות ולא שומר שום מידע בדפדפן שלך.</p>
+      <div class="cookie-state"><div><b>עוגיות הכרחיות</b><br>לא בשימוש</div><span>כבוי · לא בשימוש</span></div>
+      <div class="cookie-state"><div><b>ניתוח ומעקב</b><br>לא בשימוש</div><span>כבוי · לא בשימוש</span></div>
+      <div class="cookie-state"><div><b>פרסום</b><br>לא בשימוש</div><span>כבוי · לא בשימוש</span></div>
+      <p>אין מה לאשר או לכבות. אם זה ישתנה אי פעם, אבקש את הסכמתך כאן קודם.</p>
+      <p>לאתרים שנפתחים מהקישורים שלי, כמו יוטיוב, טיקטוק או אינסטגרם, יש הגדרות עוגיות משלהם.</p>
+      <small>עודכן לאחרונה: נובמבר 2026</small>`]
+  };
   const dlg = document.getElementById("legal"), title = document.getElementById("legalTitle"), body = document.getElementById("legalBody");
   document.querySelectorAll("[data-legal]").forEach(b => b.addEventListener("click", () => {
-    const [t, h] = PAGES[b.dataset.legal]; title.textContent = t; body.innerHTML = h; body.scrollTop = 0; dlg.showModal();
+    const [t, h] = (LANG === "he" ? PAGES_HE : PAGES)[b.dataset.legal]; title.textContent = t; body.innerHTML = h; body.scrollTop = 0; dlg.showModal();
   }));
   document.getElementById("legalClose").onclick = () => dlg.close();
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
@@ -1010,12 +1293,115 @@ if (fine && !reduce) {
 /* ===== Copy buttons ===== */
 document.querySelectorAll("button.copy").forEach(b => b.addEventListener("click", () => {
   const t = document.getElementById(b.dataset.copy);
-  const ok = () => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); };
+  const ok = () => { b.textContent = L("Copied", "הועתק"); setTimeout(() => b.textContent = L("Copy", "העתק"), 1500); };
   const sel = () => { const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
   try { navigator.clipboard.writeText(t.textContent).then(ok, sel); } catch (e) { sel(); }
 }));
 
 
+
+
+
+/* ===== EN / עב switch ===== */
+(function () {
+  const box = document.getElementById("lang"), ind = box.querySelector(".lang-ind");
+  const place = anim => { const b = box.querySelector('[aria-pressed="true"]'); if (!b) return; ind.style.transition = anim ? "" : "none"; ind.style.left = b.offsetLeft + "px"; ind.style.width = b.offsetWidth + "px"; };
+  box.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.l === LANG) return;
+    LANG = b.dataset.l;
+    const main = document.querySelector("main");
+    if (reduce) { applyLang(true); place(true); return; }
+    main.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(8px)" }], { duration: 220, easing: "ease-in", fill: "forwards" }).finished.then(() => {
+      applyLang(true); place(true);
+      main.animate([{ opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 420, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" });
+    });
+    applyLangNav();
+  }));
+  function applyLangNav() { box.querySelectorAll("[data-l]").forEach(x => x.setAttribute("aria-pressed", x.dataset.l === LANG)); place(true); }
+  addEventListener("resize", () => place(false));
+  applyLang(false);
+  requestAnimationFrame(() => place(false));
+  if (document.fonts) document.fonts.ready.then(() => place(false));
+})();
+
+/* ===================== LIQUID GLASS ===================== */
+(function () {
+  const SEL = ".nav, .hire, .btn.g, .chips, .reach > *, .panel .pl, .mailbtn, .copy, .legal-x, .cap button";
+  const NOBEND = ".panel .pl";
+  const chromium = !!(navigator.userAgentData && navigator.userAgentData.brands.some(b => /Chromium|Google Chrome|Microsoft Edge|Opera|Brave/i.test(b.brand)));
+  if (chromium) document.body.classList.add("refract");
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", 0); svg.setAttribute("height", 0); svg.style.position = "absolute"; svg.setAttribute("aria-hidden", "true");
+  document.body.appendChild(svg);
+  let n = 0; const ro = new ResizeObserver(es => es.forEach(e => build(e.target)));
+
+  /* displacement map: neutral grey inside, bends outwards near the rounded edge, plus a little zoom for the lens */
+  function mapURL(w, h, r, bezel, mag) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
+    const cx = w / 2, cy = h / 2, hx = Math.max(0, w / 2 - r), hy = Math.max(0, h / 2 - r);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + .5 - cx, py = y + .5 - cy, ax = Math.abs(px), ay = Math.abs(py), qx = ax - hx, qy = ay - hy;
+      const out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)), dist = -(out + Math.min(Math.max(qx, qy), 0) - r);
+      let nx = 0, ny = 0;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = Math.sign(px) * qx / l; ny = Math.sign(py) * qy / l; }
+      else if (qx > qy) nx = Math.sign(px); else ny = Math.sign(py);
+      const f = dist < bezel ? Math.pow(Math.max(0, 1 - Math.max(0, dist) / bezel), 3) : 0;
+      const ox = nx * f - (px / cx) * mag, oy = ny * f - (py / cy) * mag;
+      const i = (y * w + x) * 4;
+      d[i] = 128 + Math.max(-1, Math.min(1, ox)) * 127; d[i + 1] = 128 + Math.max(-1, Math.min(1, oy)) * 127; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0); return c.toDataURL();
+  }
+  function build(el) {
+    if (!chromium || el.matches(NOBEND)) return;
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (!w || !h) return;
+    if (el._lgSize === w + "x" + h) return; el._lgSize = w + "x" + h;
+    const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2, w / 2);
+    const lens = el.classList.contains("lens"), big = Math.min(w, h);
+    const bezel = lens ? big * .42 : Math.min(16, big * .35), S = lens ? 48 : Math.max(10, Math.min(22, big * .3)), mag = lens ? .14 : 0;
+    let f = el._lgFilter;
+    if (!f) { f = document.createElementNS(NS, "filter"); f.id = "lg" + (++n); svg.appendChild(f); el._lgFilter = f; el.style.setProperty("--lgf", `url(#${f.id})`); }
+    ["x", "y"].forEach(k => f.setAttribute(k, 0)); f.setAttribute("width", w); f.setAttribute("height", h);
+    f.setAttribute("filterUnits", "userSpaceOnUse"); f.setAttribute("primitiveUnits", "userSpaceOnUse"); f.setAttribute("color-interpolation-filters", "sRGB");
+    const M = ["1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0", "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0", "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"];
+    f.innerHTML = `<feImage href="${mapURL(w, h, r, bezel, mag)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>` +
+      [1, 1.02, 1.04].map((k, i) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="${(S * k).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d${i}"/><feColorMatrix in="d${i}" type="matrix" values="${M[i]}" result="c${i}"/>`).join("") +
+      `<feBlend in="c0" in2="c1" mode="screen" result="c01"/><feBlend in="c01" in2="c2" mode="screen"/>`;
+  }
+  function apply() { document.querySelectorAll(SEL).forEach(el => { if (el._lg) return; el._lg = true; el.classList.add("lg"); ro.observe(el); build(el); }); }
+  apply();
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(apply, 60); }).observe(document.body, { childList: true, subtree: true });
+
+})();
+</script>
+
+<script>
+/* buttery momentum scrolling on laptops (phones already scroll smoothly) */
+(function () {
+  if (!matchMedia("(pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.style.scrollBehavior = "auto";
+  let target = scrollY, cur = scrollY, running = false;
+  const max = () => document.documentElement.scrollHeight - innerHeight;
+  function tick() {
+    cur += (target - cur) * .095;
+    if (Math.abs(target - cur) < .4) { cur = target; running = false; }
+    scrollTo(0, cur);
+    if (running) requestAnimationFrame(tick);
+  }
+  function go(y) { target = Math.max(0, Math.min(max(), y)); if (!running) { running = true; cur = scrollY; requestAnimationFrame(tick); } }
+  addEventListener("wheel", e => {
+    if (e.ctrlKey || e.target.closest("dialog, .chips, .panels") && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    go((running ? target : scrollY) + d);
+  }, { passive: false });
+  addEventListener("scroll", () => { if (Math.abs(scrollY - cur) > 3) { running = false; target = cur = scrollY; } });
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+    const id = a.getAttribute("href"), el = id.length > 1 && document.querySelector(id); if (!el) return;
+    e.preventDefault(); go(id === "#top" ? 0 : el.getBoundingClientRect().top + scrollY - 80);
+  }));
+})();
 </script>
 </body>
 </html>
