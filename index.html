@@ -1,8 +1,14 @@
 <!DOCTYPE html>
+<!--
+  © 2026 Nadav Salter · nadavsalter.github.io
+  Original design, code, text and video edits by Nadav Salter. All rights reserved.
+  Copying or reusing this design, code or videos without written permission is not allowed.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="copyright" content="© 2026 Nadav Salter. All rights reserved.">
 <title>Nadav Salter | Short-form Video Editor Portfolio</title>
 <meta name="description" content="Nadav Salter is a short-form video editor. Portfolio of Reels, TikToks and Shorts edited for creators like K. Shami and Dillon Latham. Raw footage in, a 20-second to 1-minute clip out.">
 <link rel="canonical" href="https://nadavsalter.github.io/">
@@ -674,7 +680,7 @@ addEventListener("pageshow", () => scrollTo(0, 0));</script>
 </main>
 
 <footer>
-  <span data-he="© 2026 נדב סלטר · עורך וידאו לתוכן קצר">© 2026 Nadav Salter · Short-form video editor</span>
+  <span data-he="© 2026 נדב סלטר · עורך וידאו לתוכן קצר · העיצוב, הקוד והסרטונים שייכים לנדב סלטר. כל הזכויות שמורות.">© 2026 Nadav Salter · Short-form video editor · Design, code and videos by Nadav Salter. All rights reserved.</span>
   <nav class="legal-links" aria-label="Legal">
     <button type="button" data-legal="privacy" data-he="מדיניות פרטיות">Privacy Policy</button>
     <button type="button" data-legal="access" data-he="הצהרת נגישות">Accessibility Statement</button>
@@ -1414,5 +1420,16 @@ document.querySelectorAll("button.copy").forEach(b => b.addEventListener("click"
 })();
 </script>
 
+<script>
+/* ===== Protect the edits: no right-click "Save video", no dragging, no download button ===== */
+(function () {
+  const lock = v => { if (v._lk) return; v._lk = true; v.setAttribute("controlslist", "nodownload noplaybackrate"); v.setAttribute("disablepictureinpicture", ""); v.setAttribute("draggable", "false"); };
+  document.querySelectorAll("video").forEach(lock);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.tagName === "VIDEO") lock(n); else n.querySelectorAll && n.querySelectorAll("video").forEach(lock); }))).observe(document.body, { childList: true, subtree: true });
+  const media = e => e.target.closest && e.target.closest("video, img, .frame, .panel, dialog, .dev, .pin");
+  addEventListener("contextmenu", e => { if (media(e)) e.preventDefault(); });
+  addEventListener("dragstart", e => { if (media(e)) e.preventDefault(); });
+})();
+</script>
 </body>
 </html>
