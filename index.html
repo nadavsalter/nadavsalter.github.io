@@ -264,17 +264,20 @@ section { position: relative; }
 .panel .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--blush); }
 .panel h3 { margin: 14px 0 0; font: 600 15px/1.3 var(--body); }
 /* ===== Deck: when there are more edits than fit in one row (laptop/desktop), the cards overlap like a fanned deck, first card on top ===== */
-.panels.deck { display: flex; gap: 0; align-items: flex-start; padding: 22px 0 8px; --dir: 1; }
+.panels.deck { display: flex; gap: 0; align-items: flex-start; padding: 24px 0 8px; --dir: 1; --glide: cubic-bezier(.22,1,.36,1); }
 body.he .panels.deck { --dir: -1; }
 .panels.deck .panel { position: relative; flex: 0 0 var(--cw); width: var(--cw); margin-inline-start: var(--ov); rotate: var(--rot, 0deg); transform-origin: 50% 100%;
-  translate: calc(var(--dir) * var(--sh, 0px)) var(--ly, 0px); transition: translate .6s var(--ease), rotate .6s var(--ease); }
+  translate: calc(var(--dir) * var(--sh, 0px)) var(--ly, 0px); transition: translate .75s var(--glide), rotate .75s var(--glide); will-change: translate; }
 .panels.deck .panel:first-child { margin-inline-start: 0; }
-.panels.deck .panel button { box-shadow: calc(var(--dir) * 18px) 6px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(247,231,220,.10); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.panels.deck .panel button { box-shadow: calc(var(--dir) * 18px) 6px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(247,231,220,.10); transition: transform .75s var(--glide), box-shadow .75s var(--glide); will-change: transform; }
+.panels.deck .panel button .ns-sheen { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.20) 50%, transparent 65%); transform: translateX(-130%); }
+.panels.deck .panel.act button .ns-sheen { transform: translateX(130%); transition: transform 1.1s var(--glide) .08s; }
 .panels.deck .panel:not(.act) button:hover, .panels.deck .panel:not(.act) button:hover video { transform: none; }
-.panels.deck .panel h3, .panels.deck .panel .meta { opacity: 0; transform: translateY(-6px); transition: opacity .35s ease, transform .5s var(--ease); white-space: nowrap; }
-.panels.deck .panel.act { z-index: 100 !important; --ly: -16px; rotate: 0deg; }
-.panels.deck .panel.act button { transform: scale(1.07); box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(247,231,220,.35); }
-.panels.deck .panel.act h3, .panels.deck .panel.act .meta { opacity: 1; transform: none; }
+.panels.deck .panel h3, .panels.deck .panel .meta { opacity: 0; transform: translateY(-8px); transition: opacity .4s ease, transform .6s var(--glide); white-space: nowrap; }
+.panels.deck .panel.act { z-index: 100 !important; --ly: -20px; rotate: 0deg; }
+.panels.deck .panel.act button { transform: scale(1.08); box-shadow: 0 34px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(247,231,220,.4), 0 0 44px rgba(242,214,201,.18); }
+.panels.deck .panel.act h3, .panels.deck .panel.act .meta { opacity: 1; transform: none; transition-delay: .1s; }
 .panel .meta { display: block; margin-top: 3px; font-size: 13px; color: var(--mist); }
 @media (hover: none) { .panel .pl { opacity: 1; transform: none; width: 40px; height: 40px; margin: -20px 0 0 -20px; } }
 .soon { grid-column: 1 / -1; padding: 60px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 22px; color: var(--mist); }
@@ -1099,7 +1102,7 @@ const WORK = [
     panels.classList.toggle("deck", on); if (!on) return;
     const step = (W - cw * 1.08) / (cards.length - 1);
     panels.style.setProperty("--cw", cw + "px"); panels.style.setProperty("--ov", (step - cw) + "px"); panels.style.setProperty("--push", Math.min(80, (cw - step) * .55) + "px");
-    cards.forEach((p, i) => { p.style.setProperty("--rot", ((i % 2 ? 1 : -1) * (.6 + (i % 3) * .5)) + "deg"); p.style.zIndex = cards.length - i; });
+    cards.forEach((p, i) => { const bt = p.querySelector("button"); if (bt && !bt.querySelector(".ns-sheen")) bt.insertAdjacentHTML("beforeend", '<span class="ns-sheen"></span>'); p.style.setProperty("--rot", ((i % 2 ? 1 : -1) * (.6 + (i % 3) * .5)) + "deg"); p.style.zIndex = cards.length - i; });
   }
   addEventListener("resize", () => deckPanels());
   /* pick the card from the mouse position over fixed slots, so cards sliding aside can never make the hover flicker */
@@ -1154,10 +1157,12 @@ const WORK = [
      and it shows up here. A .jpg with the same name becomes its cover. "01-nike-ad.mp4" shows as "Nike ad". */
   const VIDEO = /\.(mp4|mov|m4v|webm)$/i, IMAGE = /\.(jpe?g|png|webp)$/i;
   const titleFrom = n => { const s = n.replace(/\.[^.]+$/, "").replace(/^\d+[\s._-]*/, "").replace(/[-_]+/g, " ").trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : n; };
+  const BACKUP_WORK = {"talking-head":["01-Dillon Latham hair test.jpg","01-Dillon Latham hair test.mp4","02-Dillon Latham hair types.jpg","02-Dillon Latham hair types.mp4"],"brand":["01-K. Shami supplement ad.jpg","01-K. Shami supplement ad.mp4","02-Dillon Latham Simpletics ad.jpg","02-Dillon Latham Simpletics ad.mp4"],"funny":["01-Dillon Latham funny edit.jpg","01-Dillon Latham funny edit.mp4","02-Dillon Latham Elon Musk edit.jpg","02-Dillon Latham Elon Musk edit.mp4"],"music":["01-BoyWithUke music edit.jpg","01-BoyWithUke music edit.mp4"],"hebrew":["01-Idan Cohen 17th birthday.jpg","01-Idan Cohen 17th birthday.mp4","02-Tomoka edit.jpg","02-Tomoka edit.mp4","03-Dushy ikhs on everything.jpg","03-Dushy ikhs on everything.mp4"]};
   Promise.all(SECTIONS.map(async sec => {
-    const r = await fetch("https://api.github.com/repos/nadavsalter/nadavsalter.github.io/contents/work/" + sec.folder);
-    if (!r.ok) return [];
-    const list = (await r.json()).filter(f => f.type === "file"), base = n => n.replace(/\.[^.]+$/, "");
+    let list = null;
+    try { const r = await fetch("https://api.github.com/repos/nadavsalter/nadavsalter.github.io/contents/work/" + sec.folder); if (r.ok) list = (await r.json()).filter(f => f.type === "file"); } catch (e) {}
+    if (!list) list = (BACKUP_WORK[sec.folder] || []).map(name => ({ name }));   /* GitHub limits how often it can be asked, so keep a copy of the list */
+    const base = n => n.replace(/\.[^.]+$/, "");
     const url = n => "work/" + sec.folder + "/" + encodeURIComponent(n);
     const covers = {}; list.filter(f => IMAGE.test(f.name)).forEach(f => covers[base(f.name)] = url(f.name));
     return list.filter(f => VIDEO.test(f.name)).sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true }))
