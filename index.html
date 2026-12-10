@@ -526,6 +526,15 @@ body.he .chips .chip { font-family: "Heebo", var(--body); }
 /* names and numbers always read left to right */
 .mq, .giant, .giant .row, #reachNum, .stat .num, .crow .rc, .crow .nm, .crow .split-n, .reach .v, .mq .tr { direction: ltr; unicode-bidi: isolate; }
 body.he .crow .nm { text-align: right; }
+/* ===== Anti-screenshot gotcha ===== */
+#noShot { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center;
+  background: radial-gradient(120% 90% at 50% 40%, #1a1c22 0%, #08090b 70%); color: var(--cream, #f6efe8); opacity: 0; visibility: hidden; pointer-events: none; }
+#noShot.on { opacity: 1; visibility: visible; pointer-events: auto; }
+#noShot .ns-emoji { font-size: clamp(56px, 10vw, 110px); line-height: 1; display: inline-block; animation: nsWob .5s ease-in-out infinite alternate; }
+#noShot b { display: block; margin-top: 18px; font: 900 clamp(44px, 9vw, 120px)/.95 var(--display, sans-serif); font-stretch: 120%; letter-spacing: -.02em; text-transform: uppercase; }
+#noShot p { margin: 14px 0 0; font: 500 clamp(17px, 2.2vw, 24px)/1.4 var(--body, sans-serif); color: var(--mist, #9aa0aa); }
+#noShot small { display: block; margin-top: 22px; font: 500 12px var(--mono, monospace); letter-spacing: .22em; text-transform: uppercase; color: var(--blush, #f2d6c9); }
+@keyframes nsWob { from { transform: rotate(-8deg) scale(1); } to { transform: rotate(8deg) scale(1.08); } }
 </style>
 </head>
 <body class="glass">
@@ -1429,6 +1438,29 @@ document.querySelectorAll("button.copy").forEach(b => b.addEventListener("click"
   const media = e => e.target.closest && e.target.closest("video, img, .frame, .panel, dialog, .dev, .pin");
   addEventListener("contextmenu", e => { if (media(e)) e.preventDefault(); });
   addEventListener("dragstart", e => { if (media(e)) e.preventDefault(); });
+})();
+</script>
+<div id="noShot" aria-hidden="true"><div><span class="ns-emoji">📸🙅‍♂️</span><b id="nsT">Ay ay ay!</b><p id="nsP">No screenshots here. Thanks!</p><small id="nsS">Like what you see? Just hire me 😉</small></div></div>
+<script>
+/* ===== Anti-screenshot gotcha: covers the page the moment a screenshot shortcut is pressed ===== */
+(function () {
+  const box = document.getElementById("noShot"); let hideT;
+  const txt = () => { const he = typeof LANG !== "undefined" && LANG === "he";
+    document.getElementById("nsT").textContent = he ? "אי אי אי!" : "Ay ay ay!";
+    document.getElementById("nsP").textContent = he ? "בלי צילומי מסך פה. תודה!" : "No screenshots here. Thanks!";
+    document.getElementById("nsS").textContent = he ? "אהבתם? פשוט תעסיקו אותי 😉" : "Like what you see? Just hire me 😉";
+    box.dir = he ? "rtl" : "ltr"; };
+  const show = ms => { txt(); box.classList.add("on"); clearTimeout(hideT); if (ms) hideT = setTimeout(hide, ms); };
+  const hide = () => box.classList.remove("on");
+  const shotKeys = e => (e.metaKey && e.shiftKey) || (e.ctrlKey && e.shiftKey && /^[34s]$/i.test(e.key)) || e.key === "PrintScreen";
+  addEventListener("keydown", e => { if (shotKeys(e)) show(0); }, true);
+  addEventListener("keyup", e => {
+    if (e.key === "PrintScreen") { show(2800); try { navigator.clipboard.writeText("Ay ay ay! No screenshots here. nadavsalter.github.io"); } catch (er) {} return; }
+    if (box.classList.contains("on") && !hideT) {} 
+    if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 2200); }
+  }, true);
+  addEventListener("blur", () => { if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 2800); } });
+  box.addEventListener("click", hide);
 })();
 </script>
 </body>
