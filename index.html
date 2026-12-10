@@ -527,14 +527,47 @@ body.he .chips .chip { font-family: "Heebo", var(--body); }
 .mq, .giant, .giant .row, #reachNum, .stat .num, .crow .rc, .crow .nm, .crow .split-n, .reach .v, .mq .tr { direction: ltr; unicode-bidi: isolate; }
 body.he .crow .nm { text-align: right; }
 /* ===== Anti-screenshot gotcha ===== */
-#noShot { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center;
-  background: radial-gradient(120% 90% at 50% 40%, #1a1c22 0%, #08090b 70%); color: var(--cream, #f6efe8); opacity: 0; visibility: hidden; pointer-events: none; }
-#noShot.on { opacity: 1; visibility: visible; pointer-events: auto; }
-#noShot .ns-emoji { font-size: clamp(56px, 10vw, 110px); line-height: 1; display: inline-block; animation: nsWob .5s ease-in-out infinite alternate; }
-#noShot b { display: block; margin-top: 18px; font: 900 clamp(44px, 9vw, 120px)/.95 var(--display, sans-serif); font-stretch: 120%; letter-spacing: -.02em; text-transform: uppercase; }
-#noShot p { margin: 14px 0 0; font: 500 clamp(17px, 2.2vw, 24px)/1.4 var(--body, sans-serif); color: var(--mist, #9aa0aa); }
-#noShot small { display: block; margin-top: 22px; font: 500 12px var(--mono, monospace); letter-spacing: .22em; text-transform: uppercase; color: var(--blush, #f2d6c9); }
-@keyframes nsWob { from { transform: rotate(-8deg) scale(1); } to { transform: rotate(8deg) scale(1.08); } }
+#noShot { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden; padding: 24px; color: var(--cream, #f6efe8);
+  visibility: hidden; pointer-events: none; cursor: pointer; }
+#noShot.on { visibility: visible; pointer-events: auto; }
+/* instant cover, so even a fast screenshot catches nothing */
+#noShot .ns-veil { position: absolute; inset: 0; background: rgba(7,8,10,.86); backdrop-filter: blur(28px) saturate(.6); -webkit-backdrop-filter: blur(28px) saturate(.6); transition: opacity .5s ease .45s; }
+#noShot.out .ns-veil { opacity: 0; }
+/* the sea: three wave layers rise from the bottom */
+#noShot .ns-sea { position: absolute; inset: 0; pointer-events: none; }
+#noShot .ns-w { position: absolute; left: 0; right: 0; bottom: 0; transform: translateY(105%); transition: transform 1s cubic-bezier(.22,1,.36,1); }
+#noShot .ns-w::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 70px; background-repeat: repeat-x; background-size: 640px 70px; animation: nsWave 7s linear infinite; }
+#noShot .ns-w1::before { bottom: 100%; }
+#noShot .ns-w1 { top: 6%;  background: rgba(242,214,201,.16); transition-delay: 0s; }
+#noShot .ns-w1::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 70'%3E%3Cpath d='M0 40 Q160 0 320 40 T640 40 V70 H0Z' fill='%23f2d6c9' fill-opacity='.16'/%3E%3C/svg%3E"); animation-duration: 9s; }
+#noShot .ns-w2 { top: 13%; background: #121722; transition-delay: .08s; }
+#noShot .ns-w2::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 70'%3E%3Cpath d='M0 40 Q160 0 320 40 T640 40 V70 H0Z' fill='%23121722'/%3E%3C/svg%3E"); animation-duration: 6s; animation-direction: reverse; }
+#noShot .ns-w3 { top: 20%; background: linear-gradient(#0b0e14, #07080a 60%); transition-delay: .16s; }
+#noShot .ns-w3::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 70'%3E%3Cpath d='M0 40 Q160 0 320 40 T640 40 V70 H0Z' fill='%230b0e14'/%3E%3C/svg%3E"); animation-duration: 5s; }
+@keyframes nsWave { to { background-position-x: 640px; } }
+#noShot.in .ns-w { transform: none; }
+#noShot.out .ns-w { transform: translateY(105%); transition-duration: .7s; transition-timing-function: cubic-bezier(.6,0,.8,.3); }
+#noShot.out .ns-w1 { transition-delay: .2s; } #noShot.out .ns-w2 { transition-delay: .1s; } #noShot.out .ns-w3 { transition-delay: 0s; }
+/* the message */
+#noShot .ns-c { position: relative; text-align: center; max-width: 900px; }
+#noShot .ns-c > * { opacity: 0; transform: translateY(26px); filter: blur(8px); transition: opacity .6s ease, transform .8s cubic-bezier(.22,1,.36,1), filter .6s ease; }
+#noShot.in .ns-c > * { opacity: 1; transform: none; filter: none; }
+#noShot.in .ns-c > :nth-child(1) { transition-delay: .35s; } #noShot.in .ns-c > :nth-child(2) { transition-delay: .45s; }
+#noShot.in .ns-c > :nth-child(3) { transition-delay: .55s; } #noShot.in .ns-c > :nth-child(4) { transition-delay: .65s; } #noShot.in .ns-c > :nth-child(5) { transition-delay: .75s; }
+#noShot.out .ns-c > * { transition-duration: .3s; transition-delay: 0s !important; opacity: 0; transform: translateY(-14px); filter: blur(6px); }
+#noShot .ns-cam { width: 72px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+#noShot .ns-slash { stroke-dasharray: 160; stroke-dashoffset: 160; transition: stroke-dashoffset .5s cubic-bezier(.6,0,.2,1) .7s; }
+#noShot.in .ns-slash { stroke-dashoffset: 0; }
+#noShot .ns-k { margin-top: 18px; font: 500 12px var(--mono, monospace); letter-spacing: .28em; text-transform: uppercase; color: var(--blush, #f2d6c9); }
+#noShot b { display: block; margin-top: 10px; font: 900 clamp(52px, 10vw, 140px)/.92 var(--display, sans-serif); font-stretch: 120%; letter-spacing: -.02em; text-transform: uppercase;
+  background: linear-gradient(180deg, #fff 30%, var(--blush, #f2d6c9)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#noShot p { margin: 16px auto 0; max-width: 560px; font: 400 clamp(17px, 2vw, 22px)/1.45 var(--serif, Georgia, serif); font-style: italic; color: rgba(246,239,232,.8); }
+#noShot .ns-row { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#noShot .ns-hire { display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px; border-radius: 999px; text-decoration: none; color: #07080a; background: var(--cream, #f6efe8);
+  font: 600 15px var(--body, sans-serif); box-shadow: 0 12px 36px rgba(242,214,201,.22); transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
+#noShot .ns-hire:hover { transform: translateY(-2px) scale(1.03); }
+#noShot small { font: 500 11px var(--mono, monospace); letter-spacing: .22em; text-transform: uppercase; color: rgba(246,239,232,.38); }
+@media (prefers-reduced-motion: reduce) { #noShot .ns-w, #noShot .ns-c > *, #noShot .ns-slash { transition: none !important; } #noShot .ns-w::before { animation: none; } }
 </style>
 </head>
 <body class="glass">
@@ -1440,27 +1473,57 @@ document.querySelectorAll("button.copy").forEach(b => b.addEventListener("click"
   addEventListener("dragstart", e => { if (media(e)) e.preventDefault(); });
 })();
 </script>
-<div id="noShot" aria-hidden="true"><div><span class="ns-emoji">📸🙅‍♂️</span><b id="nsT">Ay ay ay!</b><p id="nsP">No screenshots here. Thanks!</p><small id="nsS">Like what you see? Just hire me 😉</small></div></div>
+<div id="noShot" aria-hidden="true">
+  <div class="ns-veil"></div>
+  <div class="ns-sea"><div class="ns-w ns-w1"></div><div class="ns-w ns-w2"></div><div class="ns-w ns-w3"></div></div>
+  <div class="ns-c">
+    <svg class="ns-cam" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 30h20l8-12h36l8 12h20a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z"/>
+      <circle cx="60" cy="56" r="17"/>
+      <path class="ns-slash" d="M10 6 110 96" stroke="#ff6b6b" stroke-width="8"/>
+    </svg>
+    <div class="ns-k" id="nsK"></div>
+    <b id="nsT"></b>
+    <p id="nsP"></p>
+    <div class="ns-row"><a class="ns-hire" id="nsH" href="#contact"></a><small id="nsS"></small></div>
+  </div>
+</div>
 <script>
 /* ===== Anti-screenshot gotcha: covers the page the moment a screenshot shortcut is pressed ===== */
 (function () {
-  const box = document.getElementById("noShot"); let hideT;
-  const txt = () => { const he = typeof LANG !== "undefined" && LANG === "he";
-    document.getElementById("nsT").textContent = he ? "אי אי אי!" : "Ay ay ay!";
-    document.getElementById("nsP").textContent = he ? "בלי צילומי מסך פה. תודה!" : "No screenshots here. Thanks!";
-    document.getElementById("nsS").textContent = he ? "אהבתם? פשוט תעסיקו אותי 😉" : "Like what you see? Just hire me 😉";
-    box.dir = he ? "rtl" : "ltr"; };
-  const show = ms => { txt(); box.classList.add("on"); clearTimeout(hideT); if (ms) hideT = setTimeout(hide, ms); };
-  const hide = () => box.classList.remove("on");
+  const box = document.getElementById("noShot"); let hideT, outT;
+  const $ = id => document.getElementById(id);
+  const txt = () => {
+    const he = typeof LANG !== "undefined" && LANG === "he";
+    $("nsK").textContent = he ? "רגע, רגע…" : "Hold up…";
+    $("nsT").textContent = he ? "אי אי אי!" : "Ay ay ay!";
+    $("nsP").textContent = he ? "צילומי מסך סגורים כאן. אבל ההודעות שלי תמיד פתוחות." : "Screenshots are closed here. But my DMs are always open.";
+    $("nsH").textContent = he ? "דברו איתי ←" : "Let's talk instead →";
+    $("nsS").textContent = he ? "לחצו בכל מקום כדי לחזור" : "Click anywhere to go back";
+    box.dir = he ? "rtl" : "ltr";
+  };
+  const show = ms => {
+    clearTimeout(outT);
+    if (!box.classList.contains("on") || box.classList.contains("out")) {
+      box.classList.remove("out", "in"); txt(); box.classList.add("on"); void box.offsetWidth;
+      requestAnimationFrame(() => box.classList.add("in"));
+    }
+    clearTimeout(hideT); if (ms) hideT = setTimeout(hide, ms);
+  };
+  const hide = () => {
+    if (!box.classList.contains("on") || box.classList.contains("out")) return;
+    box.classList.add("out"); box.classList.remove("in");
+    outT = setTimeout(() => box.classList.remove("on", "out"), 1000);
+  };
   const shotKeys = e => (e.metaKey && e.shiftKey) || (e.ctrlKey && e.shiftKey && /^[34s]$/i.test(e.key)) || e.key === "PrintScreen";
   addEventListener("keydown", e => { if (shotKeys(e)) show(0); }, true);
   addEventListener("keyup", e => {
-    if (e.key === "PrintScreen") { show(2800); try { navigator.clipboard.writeText("Ay ay ay! No screenshots here. nadavsalter.github.io"); } catch (er) {} return; }
-    if (box.classList.contains("on") && !hideT) {} 
-    if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 2200); }
+    if (e.key === "PrintScreen") { show(3600); try { navigator.clipboard.writeText("Ay ay ay! No screenshots here. nadavsalter.github.io"); } catch (er) {} return; }
+    if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 3000); }
   }, true);
-  addEventListener("blur", () => { if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 2800); } });
-  box.addEventListener("click", hide);
+  addEventListener("blur", () => { if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 3600); } });
+  box.addEventListener("click", e => { clearTimeout(hideT); hide(); });
+  $("nsH").addEventListener("click", e => { e.stopPropagation(); clearTimeout(hideT); hide(); });
 })();
 </script>
 </body>
