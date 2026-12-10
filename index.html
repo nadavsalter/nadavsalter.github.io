@@ -263,6 +263,19 @@ section { position: relative; }
 .panel button:hover .pl, .panel button:focus-visible .pl { opacity: 1; transform: none; }
 .panel .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--blush); }
 .panel h3 { margin: 14px 0 0; font: 600 15px/1.3 var(--body); }
+/* ===== Deck: when there are more edits than fit in one row (laptop/desktop), the cards overlap like a fanned deck ===== */
+.panels.deck { display: flex; gap: 0; align-items: flex-start; padding: 22px 0 8px; --dir: 1; }
+body.he .panels.deck { --dir: -1; }
+.panels.deck .panel { position: relative; flex: 0 0 var(--cw); width: var(--cw); margin-inline-start: var(--ov); rotate: var(--rot, 0deg); transform-origin: 50% 100%;
+  transition: translate .6s var(--ease), rotate .6s var(--ease); }
+.panels.deck .panel:first-child { margin-inline-start: 0; }
+.panels.deck .panel button { box-shadow: calc(var(--dir) * -18px) 6px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(247,231,220,.10); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.panels.deck .panel h3, .panels.deck .panel .meta { opacity: 0; transform: translateY(-6px); transition: opacity .35s ease, transform .5s var(--ease); white-space: nowrap; }
+.panels.deck .panel:hover { z-index: 40; translate: 0 -16px; rotate: 0deg; }
+.panels.deck .panel:hover button { transform: scale(1.07); box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(247,231,220,.35); }
+.panels.deck .panel:hover h3, .panels.deck .panel:hover .meta { opacity: 1; transform: none; }
+.panels.deck .panel:hover ~ .panel { translate: calc(var(--dir) * var(--push)) 0; }
+.panels.deck .panel:has(~ .panel:hover) { translate: calc(var(--dir) * -1 * var(--push)) 0; }
 .panel .meta { display: block; margin-top: 3px; font-size: 13px; color: var(--mist); }
 @media (hover: none) { .panel .pl { opacity: 1; transform: none; width: 40px; height: 40px; margin: -20px 0 0 -20px; } }
 .soon { grid-column: 1 / -1; padding: 60px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 22px; color: var(--mist); }
@@ -1081,7 +1094,17 @@ const WORK = [
   function vid(it, cls) {
     const v = document.createElement("video"); v.src = it.src; v.poster = it.poster; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; noSave(v); if (cls) v.className = cls; return v;
   }
-  function renderPanels() {
+  function deckPanels() {
+    const cards = panels.querySelectorAll(".panel"), W = panels.clientWidth, cw = Math.min(230, Math.max(190, W / 6)), per = Math.floor((W + 22) / (cw + 22));
+    const on = matchMedia("(hover: hover) and (min-width: 901px)").matches && cards.length > per;
+    panels.classList.toggle("deck", on); if (!on) return;
+    const step = (W - cw * 1.08) / (cards.length - 1);
+    panels.style.setProperty("--cw", cw + "px"); panels.style.setProperty("--ov", (step - cw) + "px"); panels.style.setProperty("--push", Math.min(80, (cw - step) * .55) + "px");
+    cards.forEach((p, i) => p.style.setProperty("--rot", ((i % 2 ? 1 : -1) * (.6 + (i % 3) * .5)) + "deg"));
+  }
+  addEventListener("resize", () => deckPanels());
+  function renderPanels() { renderPanelsInner(); deckPanels(); }
+  function renderPanelsInner() {
     const sec = SECTIONS.find(s => s.folder === current);
     note.textContent = sec ? L(sec.note, sec.noteHe) : L("Every edit in one place. Pick a category to filter.", "כל העריכות במקום אחד. בחרו קטגוריה כדי לסנן.");
     const items = current === "all" ? WORK : WORK.filter(w => w.folder === current);
