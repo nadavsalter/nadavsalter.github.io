@@ -532,44 +532,41 @@ body.he .crow .nm { text-align: right; }
 #noShot { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden; padding: 24px; color: var(--cream, #f6efe8);
   visibility: hidden; pointer-events: none; cursor: pointer; }
 #noShot.on { visibility: visible; pointer-events: auto; }
-/* instant cover, so even a fast screenshot catches nothing */
-#noShot .ns-veil { position: absolute; inset: 0; background: rgba(7,8,10,.86); backdrop-filter: blur(28px) saturate(.6); -webkit-backdrop-filter: blur(28px) saturate(.6); transition: opacity .5s ease .45s; }
+#noShot .ns-veil { position: absolute; inset: 0; background: rgba(7,8,10,.82); backdrop-filter: blur(30px) saturate(.6); -webkit-backdrop-filter: blur(30px) saturate(.6); transition: opacity .45s ease .55s; }
 #noShot.out .ns-veil { opacity: 0; }
-/* the sea: three wave layers rise from the bottom */
-#noShot .ns-sea { position: absolute; inset: 0; pointer-events: none; }
-#noShot .ns-w { position: absolute; left: 0; right: 0; bottom: 0; transform: translateY(105%); transition: transform 1s cubic-bezier(.22,1,.36,1); }
-#noShot .ns-w::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 70px; background-repeat: repeat-x; background-size: 640px 70px; animation: nsWave 7s linear infinite; }
-#noShot .ns-w1::before { bottom: 100%; }
-#noShot .ns-w1 { top: 6%;  background: rgba(242,214,201,.16); transition-delay: 0s; }
-#noShot .ns-w1::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 70'%3E%3Cpath d='M0 40 Q160 0 320 40 T640 40 V70 H0Z' fill='%23f2d6c9' fill-opacity='.16'/%3E%3C/svg%3E"); animation-duration: 9s; }
-#noShot .ns-w2 { top: 13%; background: #121722; transition-delay: .08s; }
-#noShot .ns-w2::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 70'%3E%3Cpath d='M0 40 Q160 0 320 40 T640 40 V70 H0Z' fill='%23121722'/%3E%3C/svg%3E"); animation-duration: 6s; animation-direction: reverse; }
-#noShot .ns-w3 { top: 20%; background: linear-gradient(#0b0e14, #07080a 60%); transition-delay: .16s; }
-#noShot .ns-w3::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 70'%3E%3Cpath d='M0 40 Q160 0 320 40 T640 40 V70 H0Z' fill='%230b0e14'/%3E%3C/svg%3E"); animation-duration: 5s; }
-@keyframes nsWave { to { background-position-x: 640px; } }
-#noShot.in .ns-w { transform: none; }
-#noShot.out .ns-w { transform: translateY(105%); transition-duration: .7s; transition-timing-function: cubic-bezier(.6,0,.8,.3); }
-#noShot.out .ns-w1 { transition-delay: .2s; } #noShot.out .ns-w2 { transition-delay: .1s; } #noShot.out .ns-w3 { transition-delay: 0s; }
-/* the message */
-#noShot .ns-c { position: relative; text-align: center; max-width: 900px; }
-#noShot .ns-c > * { opacity: 0; transform: translateY(26px); filter: blur(8px); transition: opacity .6s ease, transform .8s cubic-bezier(.22,1,.36,1), filter .6s ease; }
-#noShot.in .ns-c > * { opacity: 1; transform: none; filter: none; }
-#noShot.in .ns-c > :nth-child(1) { transition-delay: .35s; } #noShot.in .ns-c > :nth-child(2) { transition-delay: .45s; }
-#noShot.in .ns-c > :nth-child(3) { transition-delay: .55s; } #noShot.in .ns-c > :nth-child(4) { transition-delay: .65s; } #noShot.in .ns-c > :nth-child(5) { transition-delay: .75s; }
-#noShot.out .ns-c > * { transition-duration: .3s; transition-delay: 0s !important; opacity: 0; transform: translateY(-14px); filter: blur(6px); }
-#noShot .ns-cam { width: 72px; height: auto; display: block; margin: 0 auto; overflow: visible; }
-#noShot .ns-slash { stroke-dasharray: 160; stroke-dashoffset: 160; transition: stroke-dashoffset .5s cubic-bezier(.6,0,.2,1) .7s; }
+#noShot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#noShot .ns-c { position: relative; text-align: center; max-width: 920px; translate: calc(var(--mx, 0) * 14px) calc(var(--my, 0) * 10px); transition: translate .9s cubic-bezier(.22,1,.36,1); }
+#noShot.in .ns-c { animation: nsBob 5s ease-in-out 1.6s infinite; }
+@keyframes nsBob { 50% { transform: translateY(-7px); } }
+#noShot .ns-fade { opacity: 0; transform: translateY(22px); filter: blur(8px); transition: opacity .7s ease, transform .9s cubic-bezier(.22,1,.36,1), filter .7s ease; }
+#noShot.in .ns-fade { opacity: 1; transform: none; filter: none; }
+#noShot.in .ns-cam { transition-delay: .35s; } #noShot.in .ns-k { transition-delay: .45s; }
+#noShot.in p { transition-delay: 1.05s; } #noShot.in .ns-row { transition-delay: 1.2s; }
+#noShot.out .ns-fade { transition-duration: .7s; transition-timing-function: cubic-bezier(.4,0,.2,1); transition-delay: 0s !important; opacity: 0; transform: translateY(-16px); filter: blur(10px); }
+#noShot .ns-cam { width: 70px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+#noShot .ns-slash { stroke-dasharray: 160; stroke-dashoffset: 160; transition: stroke-dashoffset .55s cubic-bezier(.6,0,.2,1) .8s; }
 #noShot.in .ns-slash { stroke-dashoffset: 0; }
-#noShot .ns-k { margin-top: 18px; font: 500 12px var(--mono, monospace); letter-spacing: .28em; text-transform: uppercase; color: var(--blush, #f2d6c9); }
-#noShot b { display: block; margin-top: 10px; font: 900 clamp(52px, 10vw, 140px)/.92 var(--display, sans-serif); font-stretch: 120%; letter-spacing: -.02em; text-transform: uppercase;
-  background: linear-gradient(180deg, #fff 30%, var(--blush, #f2d6c9)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#noShot p { margin: 16px auto 0; max-width: 560px; font: 400 clamp(17px, 2vw, 22px)/1.45 var(--serif, Georgia, serif); font-style: italic; color: rgba(246,239,232,.8); }
+#noShot .ns-k { margin-top: 18px; font: 500 12px var(--mono, monospace); letter-spacing: .3em; text-transform: uppercase; color: var(--blush, #f2d6c9); }
+#noShot b { position: relative; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); display: block; margin-top: 12px; font: 900 clamp(54px, 10.5vw, 150px)/.92 var(--display, sans-serif); font-stretch: 120%; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+#noShot b i { display: inline-block; font-style: normal; color: #fbf5ef; opacity: 0; transform: translateY(70%) rotate(var(--r, 0deg)) scale(.85); filter: blur(12px);
+  transition: opacity .5s ease, transform .9s cubic-bezier(.2,1.35,.35,1), filter .6s ease; transition-delay: calc(.55s + var(--i) * 55ms); }
+#noShot.in b i { opacity: 1; transform: none; filter: none; text-shadow: 0 0 40px rgba(242,214,201,.35); animation: nsGlint 4.5s ease-in-out calc(1.6s + var(--i) * 70ms) infinite; }
+@keyframes nsGlint { 0%, 70%, 100% { color: #fbf5ef; } 78% { color: #ffffff; text-shadow: 0 0 26px rgba(255,255,255,.9), 0 0 60px rgba(242,214,201,.6); } }
+#noShot.out b i { animation-play-state: paused; transition: opacity .7s ease, transform .9s cubic-bezier(.4,0,.2,1), filter .7s ease; transition-delay: calc(var(--i) * 35ms); opacity: 0; transform: translateY(-22%) scale(1.05); filter: blur(14px); }
+#noShot.out .ns-ring { animation: none; opacity: 0; }
+#noShot .ns-ring { position: absolute; left: 50%; top: 50%; width: 40vmin; height: 40vmin; margin: -20vmin 0 0 -20vmin; border-radius: 50%; border: 1.5px solid rgba(242,214,201,.5); opacity: 0; transform: scale(.2); pointer-events: none; }
+#noShot.in .ns-ring { animation: nsRing 1.6s cubic-bezier(.2,.8,.2,1) .95s both; }
+#noShot.in .ns-ring + .ns-ring { animation-delay: 1.15s; }
+@keyframes nsRing { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(2.6); } }
+#noShot p { margin: 16px auto 0; max-width: 560px; font: 400 clamp(17px, 2vw, 22px)/1.45 var(--serif, Georgia, serif); font-style: italic; color: rgba(246,239,232,.82); }
 #noShot .ns-row { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-#noShot .ns-hire { display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px; border-radius: 999px; text-decoration: none; color: #07080a; background: var(--cream, #f6efe8);
-  font: 600 15px var(--body, sans-serif); box-shadow: 0 12px 36px rgba(242,214,201,.22); transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
-#noShot .ns-hire:hover { transform: translateY(-2px) scale(1.03); }
+#noShot .ns-hire { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px; border-radius: 999px; text-decoration: none; color: #07080a; background: var(--cream, #f6efe8);
+  font: 600 15px var(--body, sans-serif); box-shadow: 0 12px 36px rgba(242,214,201,.25); transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
+#noShot .ns-hire::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.85), transparent); animation: nsSheen 3.2s ease-in-out 2s infinite; }
+@keyframes nsSheen { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+#noShot .ns-hire:hover { transform: translateY(-2px) scale(1.04); }
 #noShot small { font: 500 11px var(--mono, monospace); letter-spacing: .22em; text-transform: uppercase; color: rgba(246,239,232,.38); }
-@media (prefers-reduced-motion: reduce) { #noShot .ns-w, #noShot .ns-c > *, #noShot .ns-slash { transition: none !important; } #noShot .ns-w::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #noShot *, #noShot *::after { transition: none !important; animation: none !important; } #noShot.in b i, #noShot.in .ns-fade { opacity: 1; transform: none; filter: none; } }
 </style>
 </head>
 <body class="glass">
@@ -1477,54 +1474,132 @@ document.querySelectorAll("button.copy").forEach(b => b.addEventListener("click"
 </script>
 <div id="noShot" aria-hidden="true">
   <div class="ns-veil"></div>
-  <div class="ns-sea"><div class="ns-w ns-w1"></div><div class="ns-w ns-w2"></div><div class="ns-w ns-w3"></div></div>
+  <canvas id="nsSea"></canvas>
+  <div class="ns-ring"></div><div class="ns-ring"></div>
   <div class="ns-c">
-    <svg class="ns-cam" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="ns-cam ns-fade" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
       <path d="M14 30h20l8-12h36l8 12h20a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z"/>
       <circle cx="60" cy="56" r="17"/>
       <path class="ns-slash" d="M10 6 110 96" stroke="#ff6b6b" stroke-width="8"/>
     </svg>
-    <div class="ns-k" id="nsK"></div>
+    <div class="ns-k ns-fade" id="nsK"></div>
     <b id="nsT"></b>
-    <p id="nsP"></p>
-    <div class="ns-row"><a class="ns-hire" id="nsH" href="#contact"></a><small id="nsS"></small></div>
+    <p class="ns-fade" id="nsP"></p>
+    <div class="ns-row ns-fade"><a class="ns-hire" id="nsH" href="#contact"></a><small id="nsS"></small></div>
   </div>
 </div>
 <script>
-/* ===== Anti-screenshot gotcha: covers the page the moment a screenshot shortcut is pressed ===== */
+/* ===== Anti-screenshot gotcha: a tide of waves rolls in the moment a screenshot shortcut is pressed ===== */
 (function () {
-  const box = document.getElementById("noShot"); let hideT, outT;
+  const box = document.getElementById("noShot"), cv = document.getElementById("nsSea"), ctx = cv.getContext("2d");
   const $ = id => document.getElementById(id);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let hideT, outT, raf = 0, mode = "", t0 = 0, W = 0, H = 0, bubbles = [], drops = [], splashAt = [];
   const txt = () => {
     const he = typeof LANG !== "undefined" && LANG === "he";
     $("nsK").textContent = he ? "רגע, רגע…" : "Hold up…";
-    $("nsT").textContent = he ? "אי אי אי!" : "Ay ay ay!";
+    const title = he ? "אי אי אי!" : "Ay ay ay!", ch = [...title];
+    $("nsT").innerHTML = ch.map((c, i) => '<i style="--i:' + i + ';--n:' + (ch.length - i) + ';--r:' + ((i % 2 ? 1 : -1) * (6 + (i * 7) % 9)) + 'deg">' + (c === " " ? "&nbsp;" : c) + "</i>").join("");
     $("nsP").textContent = he ? "צילומי מסך סגורים כאן. אבל ההודעות שלי תמיד פתוחות." : "Screenshots are closed here. But my DMs are always open.";
     $("nsH").textContent = he ? "דברו איתי ←" : "Let's talk instead →";
     $("nsS").textContent = he ? "לחצו בכל מקום כדי לחזור" : "Click anywhere to go back";
     box.dir = he ? "rtl" : "ltr";
   };
+  /* three layers of water: back (blush glow), middle (navy), front (deep) */
+  const L = [
+    { top: .10, amp: 16, k: .0085, sp: .9,  ph: 0,   d: 0,   fill: g => { g.addColorStop(0, "rgba(242,214,201,.20)"); g.addColorStop(1, "rgba(242,214,201,.04)"); }, crest: "rgba(242,214,201,.55)" },
+    { top: .17, amp: 20, k: .0062, sp: -1.2, ph: 2,  d: 110, fill: g => { g.addColorStop(0, "rgba(38,48,72,.96)"); g.addColorStop(1, "rgba(14,18,28,.98)"); }, crest: "rgba(170,190,255,.35)" },
+    { top: .25, amp: 24, k: .0048, sp: 1.5,  ph: 4,  d: 220, fill: g => { g.addColorStop(0, "#121826"); g.addColorStop(.35, "#0b0e15"); g.addColorStop(1, "#07080a"); }, crest: "rgba(255,255,255,.28)" }
+  ];
+  const easeOutBack = x => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const easeIn = x => x * x * x;
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const size = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+  const progress = (l, el) => {
+    if (still) return mode === "out" ? 0 : 1;
+    if (mode === "in") return easeOutBack(clamp((el - l.d) / 1150));
+    return 1 - easeIn(clamp((el - (220 - l.d)) / 780));
+  };
+  const draw = now => {
+    const el = now - t0, t = now / 1000;
+    ctx.clearRect(0, 0, W, H);
+    let frontY = H;
+    L.forEach((l, idx) => {
+      const p = progress(l, el), base = H + 90 + (l.top * H - H - 90) * p;
+      const amp = l.amp * (1 + 1.6 * (1 - Math.min(p, 1)));
+      const y = x => base + amp * Math.sin(x * l.k + t * l.sp + l.ph) + amp * .45 * Math.sin(x * l.k * 2.3 - t * l.sp * 1.6 + l.ph);
+      ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, y(0));
+      for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, y(x));
+      ctx.lineTo(W, H); ctx.closePath();
+      const g = ctx.createLinearGradient(0, base - amp, 0, H); l.fill(g); ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); for (let x = 0; x <= W + 12; x += 12) x ? ctx.lineTo(x, y(x)) : ctx.moveTo(0, y(0));
+      ctx.strokeStyle = l.crest; ctx.lineWidth = idx === 2 ? 1.6 : 1.2; ctx.shadowColor = l.crest; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
+      if (idx === 2) frontY = base;
+    });
+    /* soft light under the surface */
+    const glow = ctx.createRadialGradient(W / 2, H * .5, 0, W / 2, H * .5, Math.max(W, H) * .5);
+    glow.addColorStop(0, "rgba(242,214,201,.10)"); glow.addColorStop(1, "rgba(242,214,201,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    /* bubbles drifting up through the front water */
+    if (bubbles.length < 46 && Math.random() < .5) bubbles.push({ x: Math.random() * W, y: H + 10, r: .8 + Math.random() * 2.6, v: 18 + Math.random() * 46, w: Math.random() * 6.28 });
+    bubbles = bubbles.filter(b => {
+      b.y -= b.v / 60; b.w += .03;
+      const bx = b.x + Math.sin(b.w) * 6;
+      if (b.y < frontY + 8) return false;
+      const a = Math.min(1, (b.y - frontY) / 120) * .5;
+      ctx.beginPath(); ctx.arc(bx, b.y, b.r, 0, 6.283); ctx.fillStyle = "rgba(242,214,201," + a + ")"; ctx.fill();
+      return true;
+    });
+    /* light rays falling through the water */
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (let k = 0; k < 5; k++) {
+      const cx = W * (.15 + k * .18) + Math.sin(t * .35 + k * 1.7) * 60, w = 70 + 40 * Math.sin(t * .5 + k);
+      const lg = ctx.createLinearGradient(0, frontY, 0, H); lg.addColorStop(0, "rgba(242,214,201,.07)"); lg.addColorStop(1, "rgba(242,214,201,0)");
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(cx - w * .3, frontY); ctx.lineTo(cx + w * .3, frontY); ctx.lineTo(cx + w * 1.6 + 120, H); ctx.lineTo(cx + 120 - w, H); ctx.closePath(); ctx.fill();
+    }
+    /* sparkles riding the front crest */
+    const fl = L[2], fp = progress(fl, el), fa = fl.amp * (1 + 1.6 * (1 - Math.min(fp, 1)));
+    for (let k = 0; k < 22; k++) {
+      const sx = ((k * 97.3 + t * 40) % (W + 40)) - 20, tw = .5 + .5 * Math.sin(t * 3 + k * 2.1);
+      const sy = frontY + fa * Math.sin(sx * fl.k + t * fl.sp + fl.ph) + fa * .45 * Math.sin(sx * fl.k * 2.3 - t * fl.sp * 1.6 + fl.ph);
+      ctx.beginPath(); ctx.arc(sx, sy, .8 + tw * 1.4, 0, 6.283); ctx.fillStyle = "rgba(255,245,238," + (tw * .55) + ")"; ctx.fill();
+    }
+    /* splash droplets when the letters land */
+    while (splashAt.length && el >= splashAt[0].at) { const s = splashAt.shift(); for (let k = 0; k < 9; k++) drops.push({ x: s.x + (Math.random() - .5) * s.w, y: s.y, vx: (Math.random() - .5) * 3.2, vy: -2.5 - Math.random() * 3.5, r: 1 + Math.random() * 2.2, life: 1 }); }
+    drops = drops.filter(d => { d.x += d.vx; d.y += d.vy; d.vy += .16; d.life -= .018; if (d.life <= 0) return false;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fillStyle = "rgba(255,240,232," + (d.life * .8) + ")"; ctx.fill(); return true; });
+    ctx.restore();
+    if (mode === "out" && el > 1350) { stop(); return; }
+    raf = requestAnimationFrame(draw);
+  };
+  const run = m => { mode = m; t0 = performance.now(); if (!raf) { size(); raf = requestAnimationFrame(draw); } };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; bubbles = []; box.classList.remove("on", "out", "in"); drops = []; ctx.clearRect(0, 0, W, H); };
+  addEventListener("resize", () => { if (raf) size(); });
+  box.addEventListener("mousemove", e => { box.style.setProperty("--mx", (e.clientX / innerWidth - .5) * 2); box.style.setProperty("--my", (e.clientY / innerHeight - .5) * 2); });
   const show = ms => {
     clearTimeout(outT);
     if (!box.classList.contains("on") || box.classList.contains("out")) {
       box.classList.remove("out", "in"); txt(); box.classList.add("on"); void box.offsetWidth;
+      run("in");
+      const bR = $("nsT").getBoundingClientRect();
+      splashAt = [...$("nsT").children].map((li, i) => { const r = li.getBoundingClientRect(); return { at: 550 + i * 55 + 420, x: r.left + r.width / 2, y: bR.bottom - bR.height * .12, w: r.width * .8 }; }).filter(s => s.w > 4 && s.x > 0);
       requestAnimationFrame(() => box.classList.add("in"));
     }
     clearTimeout(hideT); if (ms) hideT = setTimeout(hide, ms);
   };
   const hide = () => {
     if (!box.classList.contains("on") || box.classList.contains("out")) return;
-    box.classList.add("out"); box.classList.remove("in");
-    outT = setTimeout(() => box.classList.remove("on", "out"), 1000);
+    box.classList.add("out"); run("out");
+    outT = setTimeout(stop, 1500);
   };
   const shotKeys = e => (e.metaKey && e.shiftKey) || (e.ctrlKey && e.shiftKey && /^[34s]$/i.test(e.key)) || e.key === "PrintScreen";
   addEventListener("keydown", e => { if (shotKeys(e)) show(0); }, true);
   addEventListener("keyup", e => {
-    if (e.key === "PrintScreen") { show(3600); try { navigator.clipboard.writeText("Ay ay ay! No screenshots here. nadavsalter.github.io"); } catch (er) {} return; }
-    if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 3000); }
+    if (e.key === "PrintScreen") { show(4200); try { navigator.clipboard.writeText("Ay ay ay! No screenshots here. nadavsalter.github.io"); } catch (er) {} return; }
+    if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 3400); }
   }, true);
-  addEventListener("blur", () => { if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 3600); } });
-  box.addEventListener("click", e => { clearTimeout(hideT); hide(); });
+  addEventListener("blur", () => { if (box.classList.contains("on")) { clearTimeout(hideT); hideT = setTimeout(hide, 4200); } });
+  box.addEventListener("click", () => { clearTimeout(hideT); hide(); });
   $("nsH").addEventListener("click", e => { e.stopPropagation(); clearTimeout(hideT); hide(); });
 })();
 </script>
