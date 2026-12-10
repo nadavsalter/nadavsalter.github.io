@@ -263,20 +263,22 @@ section { position: relative; }
 .panel button:hover .pl, .panel button:focus-visible .pl { opacity: 1; transform: none; }
 .panel .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--blush); }
 .panel h3 { margin: 14px 0 0; font: 600 15px/1.3 var(--body); }
-/* ===== Deck: when there are more edits than fit in one row (laptop/desktop), the cards overlap like a fanned deck ===== */
-.panels.deck { display: flex; gap: 0; align-items: flex-start; padding: 22px 0 8px; --dir: 1; }
+/* ===== Deck: when there are more edits than fit in one row (laptop/desktop), the cards overlap like a fanned deck, first card on top ===== */
+.panels.deck { display: flex; gap: 0; align-items: flex-start; padding: 26px 0 8px; --dir: 1; perspective: 1200px; }
 body.he .panels.deck { --dir: -1; }
-.panels.deck .panel { position: relative; flex: 0 0 var(--cw); width: var(--cw); margin-inline-start: var(--ov); rotate: var(--rot, 0deg); transform-origin: 50% 100%;
-  transition: translate .6s var(--ease), rotate .6s var(--ease); }
+.panels.deck .panel { position: relative; flex: 0 0 var(--cw); width: var(--cw); margin-inline-start: var(--ov); transform-origin: 50% 100%;
+  rotate: var(--rot, 0deg); translate: calc(var(--dir) * var(--sh, 0px)) var(--ly, 0px);
+  transition: translate .85s cubic-bezier(.16,1,.3,1), rotate .85s cubic-bezier(.16,1,.3,1); }
 .panels.deck .panel:first-child { margin-inline-start: 0; }
-.panels.deck .panel button { box-shadow: calc(var(--dir) * -18px) 6px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(247,231,220,.10); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
-.panels.deck .panel h3, .panels.deck .panel .meta { opacity: 0; transform: translateY(-6px); transition: opacity .35s ease, transform .5s var(--ease); white-space: nowrap; }
-.panels.deck .panel.act { z-index: 40; translate: 0 -16px; rotate: 0deg; }
-.panels.deck .panel:not(.act) button:hover, .panels.deck .panel:not(.act) button:hover video { transform: none; }
-.panels.deck .panel.act button { transform: scale(1.07); box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(247,231,220,.35); }
-.panels.deck .panel.act h3, .panels.deck .panel.act .meta { opacity: 1; transform: none; }
-.panels.deck .panel.act ~ .panel { translate: calc(var(--dir) * var(--push)) 0; }
-.panels.deck .panel:has(~ .panel.act) { translate: calc(var(--dir) * -1 * var(--push)) 0; }
+.panels.deck .panel button { transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) scale(var(--sc, 1));
+  box-shadow: calc(var(--dir) * 22px) 10px 36px rgba(0,0,0,.6), 0 0 0 1px rgba(247,231,220,.10);
+  transition: transform .85s cubic-bezier(.16,1,.3,1), box-shadow .85s cubic-bezier(.16,1,.3,1), filter .6s ease; }
+.panels.deck .panel:not(.act) button:hover, .panels.deck .panel:not(.act) button:hover video { transform: perspective(900px) scale(1); }
+.panels.deck.has-act .panel:not(.act) button { filter: brightness(.62) saturate(.8); }
+.panels.deck .panel h3, .panels.deck .panel .meta { opacity: 0; transform: translateY(-8px); filter: blur(4px); transition: opacity .45s ease, transform .7s cubic-bezier(.16,1,.3,1), filter .45s ease; white-space: nowrap; }
+.panels.deck .panel.act { z-index: 100 !important; --ly: -22px; rotate: 0deg; }
+.panels.deck .panel.act button { --sc: 1.09; box-shadow: 0 34px 70px rgba(0,0,0,.65), 0 0 0 1px rgba(247,231,220,.38), 0 0 50px rgba(242,214,201,.14); }
+.panels.deck .panel.act h3, .panels.deck .panel.act .meta { opacity: 1; transform: none; filter: none; transition-delay: .08s; }
 .panel .meta { display: block; margin-top: 3px; font-size: 13px; color: var(--mist); }
 @media (hover: none) { .panel .pl { opacity: 1; transform: none; width: 40px; height: 40px; margin: -20px 0 0 -20px; } }
 .soon { grid-column: 1 / -1; padding: 60px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 22px; color: var(--mist); }
@@ -1101,13 +1103,19 @@ const WORK = [
     panels.classList.toggle("deck", on); if (!on) return;
     const step = (W - cw * 1.08) / (cards.length - 1);
     panels.style.setProperty("--cw", cw + "px"); panels.style.setProperty("--ov", (step - cw) + "px"); panels.style.setProperty("--push", Math.min(80, (cw - step) * .55) + "px");
-    cards.forEach((p, i) => p.style.setProperty("--rot", ((i % 2 ? 1 : -1) * (.6 + (i % 3) * .5)) + "deg"));
+    cards.forEach((p, i) => { p.style.setProperty("--rot", ((i % 2 ? 1 : -1) * (.6 + (i % 3) * .5)) + "deg"); p.style.zIndex = cards.length - i; });
   }
   addEventListener("resize", () => deckPanels());
   /* pick the card from the mouse position over fixed slots, so cards sliding aside can never make the hover flicker */
   (function () {
     let act = null;
-    const set = c => { if (c === act) return; if (act) act.classList.remove("act"); act = c; if (c) c.classList.add("act"); };
+    const spread = () => {
+      const cards = [...panels.querySelectorAll(".panel")], ai = act ? cards.indexOf(act) : -1;
+      const push = parseFloat(getComputedStyle(panels).getPropertyValue("--push")) || 60;
+      panels.classList.toggle("has-act", ai >= 0);
+      cards.forEach((c, j) => { const d = j - ai; c.style.setProperty("--sh", (ai < 0 || !d ? 0 : Math.sign(d) * push * Math.pow(.6, Math.abs(d) - 1)) + "px"); });
+    };
+    const set = c => { if (c === act) return; if (act) { act.classList.remove("act"); act.style.removeProperty("--tx"); act.style.removeProperty("--ty"); } act = c; if (c) c.classList.add("act"); spread(); };
     panels.addEventListener("pointermove", e => {
       if (!panels.classList.contains("deck") || e.pointerType === "touch") return set(null);
       const cards = panels.querySelectorAll(".panel"), n = cards.length; if (!n) return;
@@ -1117,6 +1125,8 @@ const WORK = [
       let i = Math.floor(x / step);
       if (act) { const ai = [...cards].indexOf(act); if (ai >= 0 && Math.abs(x - (ai + .5) * step) < step * .62) i = ai; }
       set(cards[Math.max(0, Math.min(n - 1, i))]);
+      if (act) { const b = act.getBoundingClientRect(), px = (e.clientX - b.left) / b.width - .5, py = (e.clientY - b.top) / b.height - .5;
+        act.style.setProperty("--ty", (px * 10).toFixed(2) + "deg"); act.style.setProperty("--tx", (-py * 8).toFixed(2) + "deg"); }
     });
     panels.addEventListener("pointerleave", () => set(null));
   })();
