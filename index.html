@@ -1165,8 +1165,10 @@ const WORK = [
     const base = n => n.replace(/\.[^.]+$/, "");
     const url = n => "work/" + sec.folder + "/" + encodeURIComponent(n);
     const covers = {}; list.filter(f => IMAGE.test(f.name)).forEach(f => covers[base(f.name)] = url(f.name));
-    return list.filter(f => VIDEO.test(f.name)).sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true }))
-      .map(f => ({ folder: sec.folder, title: titleFrom(f.name), src: url(f.name), poster: covers[base(f.name)] || "" }));
+    /* "01-name.hd.mp4" next to "01-name.mp4" = the full-quality 1080p copy, played when the clip is opened */
+    const HD = /\.hd\.[^.]+$/i, hds = {}; list.filter(f => HD.test(f.name)).forEach(f => hds[f.name.replace(HD, "")] = url(f.name));
+    return list.filter(f => VIDEO.test(f.name) && !HD.test(f.name)).sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true }))
+      .map(f => ({ folder: sec.folder, title: titleFrom(f.name), src: url(f.name), poster: covers[base(f.name)] || "", hd: hds[base(f.name)] || "" }));
   })).then(groups => {
     const all = groups.flat(); if (!all.length) return;
     WORK.length = 0; all.forEach(w => WORK.push(w)); renderChips(); renderPanels();
@@ -1175,7 +1177,7 @@ const WORK = [
 const dlg = document.getElementById("player"), media = document.getElementById("media");
 function openItem(it) {
   media.innerHTML = "";
-  const v = document.createElement("video"); v.src = it.src; v.poster = it.poster; v.controls = true; v.autoplay = true; v.playsInline = true; noSave(v);
+  const v = document.createElement("video"); v.src = it.hd || it.src; v.poster = it.poster; v.controls = true; v.autoplay = true; v.playsInline = true; noSave(v);
   media.appendChild(v); document.getElementById("capTitle").textContent = it.title; dlg.showModal();
 }
 function closeItem() { media.innerHTML = ""; dlg.close(); }
